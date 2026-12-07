@@ -119,6 +119,10 @@ class UserController extends Controller
 
     public function updatefront(Request $request, $id)
     {
+        if (Auth::guest()) {
+            return redirect('/login');
+        }
+        abort_unless(Auth::id() == $id, 404);
         $p = User::findOrFail($id);
         $c = Customer::findOrFail($p->Customer->id);
 
@@ -186,13 +190,16 @@ class UserController extends Controller
 
     public function cusfoto(Request $request)
     {
-        $validatedData = $request->validate([
-            'image' => 'required|image|file',
-        ]);
-        if ($request->file('image')) {
-            $image = $validatedData['image'] = $request->file('image')->store('user-images', 'public');
+        if (Auth::guest()) {
+            return redirect('/login');
         }
-        $user = User::findOrFail($request->id);
+        // Always the signed-in account, and checked before anything is stored.
+        abort_unless(Auth::id() == $request->id, 404);
+        $request->validate([
+            'image' => 'required|image|file|max:5120', // the form says 5 MB
+        ]);
+        $image = $request->file('image')->store('user-images', 'public');
+        $user = Auth::user();
         $user->update([
             'image' => $image
         ]);
@@ -201,6 +208,10 @@ class UserController extends Controller
 
     public function delfoto($id)
     {
+        if (Auth::guest()) {
+            return redirect('/login');
+        }
+        abort_unless(Auth::id() == $id, 404);
         $user = User::findOrFail($id);
         $image = $user->image;
         $path  = storage_path() . "/app/public/" . $image;

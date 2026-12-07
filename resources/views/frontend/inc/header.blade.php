@@ -38,7 +38,9 @@
                                 <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ auth()->user()->username }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-lg-end">
-                                <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+                                @if (auth()->user()->is_admin)
+                                    <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+                                @endif
                                 <li><a class="dropdown-item" href="/myaccount">Akun saya</a></li>
                                 <li><a class="dropdown-item" href="/history">Riwayat pesanan</a></li>
                                 <li>

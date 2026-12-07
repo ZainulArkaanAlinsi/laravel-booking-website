@@ -34,14 +34,16 @@ Route::post('/order', [OrderController::class, 'index']);
 Route::post('/order/post', [OrderController::class, 'order']);
 Route::get('/bayar/{id}', [OrderController::class, 'pembayaran']);
 Route::post('/bayar', [OrderController::class, 'bayar']);
-// (Hotel) Payment Dashboard Function & invoice
-Route::post('/dashboard/payment/tolak', [PaymentController::class, 'tolak']);
-Route::post('/dashboard/payment/confirm', [PaymentController::class, 'confirmation']);
-Route::get('/dashboard/payment/invoice', [TransactionController::class, 'paymentinvoice']);
 // (Hotel) Room Index
 Route::get('/rooms/{no}', [RoomController::class, 'roomshow']);
 Route::post('/rooms/{no}', [RoomController::class, 'roomshowpost']);
 
+// Everything under /dashboard is admin only.
+Route::middleware('admin')->group(function () {
+// (Hotel) Payment Dashboard Function & invoice
+Route::post('/dashboard/payment/tolak', [PaymentController::class, 'tolak']);
+Route::post('/dashboard/payment/confirm', [PaymentController::class, 'confirmation']);
+Route::get('/dashboard/payment/invoice', [TransactionController::class, 'paymentinvoice']);
 // (Hotel) dashboard Index
 Route::get('/dashboard', [DashboardController::class, 'index']);
 // (Hotel) Room Dashboard Index & function CRUD data & image
@@ -96,10 +98,11 @@ Route::post('/dashboard/order/debt', [PaymentController::class, 'pays'])->name('
 // (Hotel) Notifiable dashboard
 Route::post('/dashboard/notif', [DashboardController::class, 'notifiable']);
 Route::get('/dashboard/markall', [DashboardController::class, 'markall']);
+});
 
 // Login Register Logout
 Route::get('/login', [LoginController::class, 'index'])->middleware('guest');
-Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::get('/register', [LoginController::class, 'register'])->middleware('guest');
 Route::post('/register', [LoginController::class, 'store']);
 Route::any('/logout', [LoginController::class, 'logout']);

@@ -1,0 +1,60 @@
+# Booking-Aj
+
+Hotel room booking application built with Laravel 11, Blade, Bootstrap 5 and Vite.
+
+## Features
+
+- Guests: search free rooms by date, book, upload a payment receipt, view history and invoices.
+- Admins: manage rooms, room types, statuses and users; take walk-in orders; confirm or reject payments; see earnings.
+- Server-side checks for date ranges, double booking, prices, ownership and admin access.
+
+## Requirements
+
+- PHP 8.2 or newer with Composer
+- Node.js and npm
+- MySQL
+
+## Setup
+
+```bash
+composer install
+npm install
+cp .env.example .env        # then set the database connection
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
+
+The app runs at http://127.0.0.1:8000.
+
+The seeders create demo accounts for local development. Change or remove them before the app is reachable by anyone else.
+
+## Tests
+
+```bash
+php vendor/bin/phpunit
+```
+
+The feature tests force an in-memory SQLite database, so they need the `pdo_sqlite` extension and do not touch the development database. Set `APP_KEY` first (`php artisan key:generate`).
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `app/Http/Controllers` | Booking, payment, account and admin logic |
+| `app/Http/Middleware/EnsureUserIsAdmin.php` | Guards every `/dashboard` route |
+| `resources/views` | Blade templates for guests, accounts and the dashboard |
+| `resources/css/app.css` | Design tokens and guest styles |
+| `public/db/theme.css` | Dashboard theme on top of SB Admin 2 |
+| `docs/design/design-system.md` | Visual rules |
+| `tests/Feature` | Availability, booking security and access control tests |
+
+## Deployment checklist
+
+- `APP_ENV=production` and `APP_DEBUG=false`
+- `composer install --no-dev --optimize-autoloader`
+- `npm run build`
+- Serve over HTTPS
+- Remove or change the seeded accounts
