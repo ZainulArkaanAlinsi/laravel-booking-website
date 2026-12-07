@@ -48,3 +48,17 @@ if (reveals.length && !reduceMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('reveal-ready');
     reveals.forEach((element) => observer.observe(element));
 }
+
+// Tab bar shrinks while scrolling down and returns on the way up.
+const tabbar = document.querySelector('.tabbar');
+if (tabbar) {
+    let lastY = window.scrollY;
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (Math.abs(y - lastY) < 8) return;
+        tabbar.classList.toggle('is-compact', y > lastY && y > 80);
+        lastY = y;
+    }, { passive: true });
+    // Keyboard users always see the labels.
+    tabbar.addEventListener('focusin', () => tabbar.classList.remove('is-compact'));
+}

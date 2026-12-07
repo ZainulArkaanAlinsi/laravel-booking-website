@@ -38,3 +38,10 @@ The invoice page still carries its own inline styles.
 - Touch targets at least 48px, 16px form text, safe-area insets.
 - `public/manifest.webmanifest` lets phones add the site to the home screen.
 
+
+## iOS-inspired layer
+
+- Glass (blur + translucency) only on navigation: header, floating tab bar, bottom sheets. Content stays on solid surfaces.
+- The tab bar shrinks to icons while scrolling down. Dialogs are bottom sheets below 992px.
+- Below 992px headings use the system font in bold; the serif stays for the wordmark and desktop.
+- Spring easing `--spring`; page cross-fade via `@view-transition`. Reduced motion and reduced transparency are honoured.
