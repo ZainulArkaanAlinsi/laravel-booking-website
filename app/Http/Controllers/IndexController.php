@@ -123,10 +123,7 @@ class IndexController extends Controller
 
     private function getOccupiedRoomID($stayfrom, $stayto)
     {
-        $occupiedRoomId = Transaction::where([['check_in', '<=', $stayfrom], ['check_out', '>=', $stayto]])
-            ->orWhere([['check_in', '>=', $stayfrom], ['check_in', '<=', $stayto]])
-            ->orWhere([['check_out', '>=', $stayfrom], ['check_out', '<=', $stayto]])
-            ->pluck('room_id');
+        $occupiedRoomId = Transaction::overlapping($stayfrom, $stayto)->pluck('room_id');
         return $occupiedRoomId;
     }
 }

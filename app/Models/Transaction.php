@@ -16,6 +16,16 @@ class Transaction extends Model
         'check_out' => 'datetime',
     ];
 
+    /**
+     * Stays that share at least one night with the given range.
+     * Check-out and check-in on the same day do not overlap.
+     */
+    public function scopeOverlapping($query, $from, $to)
+    {
+        return $query->whereDate('check_in', '<', Carbon::parse($to)->toDateString())
+            ->whereDate('check_out', '>', Carbon::parse($from)->toDateString());
+    }
+
     public function Customer()
     {
         return $this->belongsTo(Customer::class, 'c_id');

@@ -1,28 +1,24 @@
 @extends('frontend.inc.main')
-@section('title') <title>Booking_aj | HOTEL MEWAH DENGAN HARGA MURAH</title>@endsection
+
+@section('title')
+    <title>Booking-Aj | Pesan kamar hotel</title>
+@endsection
+
+@section('body-class', 'has-hero')
 
 @section('content')
-<section class="swiper-image-content">
-    @include('frontend.sectionindex.swiper')
-</section>
+    <section class="hero" aria-labelledby="hero-title">
+        <img src="/img/opt/hero.jpg" alt="Kamar suite dengan tempat tidur besar dan jendela bundar" width="1920"
+            height="1440" fetchpriority="high">
+        <div class="wrap hero__body">
+            <p class="eyebrow text-white">Booking-Aj &middot; Sentul, Bogor</p>
+            <h1 class="h-hero mb-4" id="hero-title">Menginap dengan<br><em>tenang.</em></h1>
+            @include('frontend.sectionindex.form')
+        </div>
+    </section>
 
-<!-- check avilability form-->
-<section class="form" id="form">
-    @include('frontend.sectionindex.form')
-</section>
-
-<!-- Rooms -->
-<section class="kamar-index py-5" id="kamar-index">
     @include('frontend.sectionindex.kamar')
-</section>
-
-<!--  Facilities-->
-<section class="facility-index py-5 bg-custom" id="facility-index">
     @include('frontend.sectionindex.facility')
-</section>
-
-<!-- Contact -->
-<section class="contact-index py-5" id="contact-index">
+    @include('frontend.sectionindex.swiper')
     @include('frontend.sectionindex.contact')
-</section>
 @endsection

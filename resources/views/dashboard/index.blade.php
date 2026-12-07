@@ -324,8 +324,8 @@
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
             datasets: [{
                 label: 'Earnings A Month',
-                backgroundColor: 'rgb(255, 99, 132)',
-                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: '#2a4a39',
+                borderColor: '#2a4a39',
                 data: JSON.parse('{!! json_encode($count) !!}'),
                 borderWidth: 1
             }]
@@ -342,9 +342,9 @@
         datasets: [{
             data: JSON.parse('{!! json_encode($qty) !!}'),
             backgroundColor: [
-                'rgb(255, 61, 61)', 'rgb(255, 245, 61)', 'rgb(61, 64, 255)', 'rgb(139, 255, 61)',
-                'rgb(1, 200, 255)', 'rgb(255, 132, 61)', 'rgb(102, 204, 204)', 'rgb(255, 171, 171)',
-                'rgb(102, 153, 255)', 'rgb(102, 102, 102)', 'rgb(197, 163, 255)', 'rgb(231, 255, 172)'
+                '#14291f', '#2a4a39', '#43684f', '#6b8f71',
+                '#9db39a', '#6f5830', '#8f7547', '#c9ae80',
+                '#ddd2ba', '#8a8272', '#6b4e37', '#a8795a'
             ],
         }]
     };

@@ -33,9 +33,7 @@ class OrderController extends Controller
 
         // Cek ketersediaan kamar
         $cektransaksi = Transaction::where('room_id', $request->room)
-            ->where([['check_in', '<=', $stayfrom], ['check_out', '>=', $stayuntil]])
-            ->orWhere([['check_in', '>=', $stayfrom], ['check_in', '<=', $stayuntil]])
-            ->orWhere([['check_out', '>=', $stayfrom], ['check_out', '<=', $stayuntil]])
+            ->overlapping($stayfrom, $stayuntil)
             ->get();
 
         if ($cektransaksi->count() > 0) {
@@ -71,9 +69,7 @@ class OrderController extends Controller
         $stayfrom = Carbon::parse($request->check_in);
         $stayuntil = Carbon::parse($request->check_out);
         $cektransaksi = Transaction::where('room_id', $request->room)
-            ->where([['check_in', '<=', $stayfrom], ['check_out', '>=', $stayuntil]])
-            ->orWhere([['check_in', '>=', $stayfrom], ['check_in', '<=', $stayuntil]])
-            ->orWhere([['check_out', '>=', $stayfrom], ['check_out', '<=', $stayuntil]])
+            ->overlapping($stayfrom, $stayuntil)
             ->get();
 
         if ($cektransaksi->count() > 0) {

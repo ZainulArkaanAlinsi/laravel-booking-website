@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard')</title>
+    {{-- Several views wrap the title section in their own <title> tag. --}}
+    <title>{!! trim(strip_tags($__env->yieldContent('title', 'Dashboard'))) !!}</title>
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <!-- FontAwesome -->
@@ -14,12 +15,13 @@
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css">
     <!-- Favicon -->
-    <link rel="shortcut icon" href="/img/logo.png">
+    <link rel="shortcut icon" href="/img/logo2.png">
     <!-- SweetAlert2 CSS (optional, for custom styling) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.min.css">
     {{--
     <link href="/carousel/carousel.css" rel="stylesheet"> --}}
     @stack('styles')
+    <link href="/db/theme.css" rel="stylesheet">
 </head>
 
 <body id="page-top">

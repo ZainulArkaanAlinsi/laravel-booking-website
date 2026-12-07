@@ -20,4 +20,36 @@ class Room extends Model
     public function images(){
         return $this->hasMany(ImageRoom::class);
     }
+
+    // First uploaded photo, otherwise one of the stock room photos.
+    public function getPhotoUrlAttribute(){
+        $image = $this->images->first();
+
+        return $image
+            ? asset('storage/' . $image->image)
+            : asset('img/opt/room-' . (($this->id - 1) % 20 + 1) . '.jpg');
+    }
+
+    public function getLayoutListAttribute(){
+        if ($this->capacity <= 5) {
+            return ['2 ruangan', '1 kamar mandi', '1 balkon', '2 sofa'];
+        }
+        if ($this->capacity <= 10) {
+            return ['3 ruangan', '2 kamar mandi', '2 balkon', '4 sofa'];
+        }
+
+        return ['4 ruangan', '2 kamar mandi', '2 balkon', '6 sofa'];
+    }
+
+    public function getAmenityListAttribute(){
+        $amenities = ['Wifi', 'Televisi', 'AC'];
+        if ($this->capacity > 5) {
+            $amenities[] = 'Pemanas ruangan';
+        }
+        if ($this->capacity > 10) {
+            $amenities[] = 'Ruang merokok';
+        }
+
+        return $amenities;
+    }
 }
