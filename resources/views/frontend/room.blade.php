@@ -4,6 +4,8 @@
     <title>Booking-Aj | Kamar {{ $room->no }}</title>
 @endsection
 
+@section('body-class', 'has-sticky-cta')
+
 @section('content')
     <div class="modal fade" id="checkin" tabindex="-1" aria-labelledby="checkinLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -84,7 +86,7 @@
                         <dt>Check-out</dt>
                         <dd>{{ \Carbon\Carbon::parse($request->to)->locale('id')->isoFormat('D MMMM Y') }}</dd>
                     </dl>
-                    <form action="/order" method="POST" class="d-grid">
+                    <form action="/order" method="POST" class="d-none d-lg-grid" id="book-now">
                         @csrf
                         <input type="hidden" name="customer" value="{{ $customer }}">
                         <input type="hidden" name="room" value="{{ $room->id }}">
@@ -93,7 +95,7 @@
                         <button type="submit" class="btn btn-primary">Pesan sekarang</button>
                     </form>
                 @else
-                    <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal"
+                    <button type="button" class="btn btn-primary w-100 d-none d-lg-inline-flex" data-bs-toggle="modal"
                         data-bs-target="#checkin">Pesan sekarang</button>
                 @endif
             </aside>
@@ -126,10 +128,19 @@
             <h2 class="h3">Lokasi</h2>
             <div class="frame">
                 <iframe class="w-100 h-100 border-0" title="Peta lokasi"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3964.9060098636683!2d106.96529953804958!3d-6.406108795364871!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6995d20156e367%3A0x5b7cd089c3c57813!2sSMK%20Bina%20Mandiri%20Multimedia%20Cileungsi!5e0!3m2!1sid!2sid!4v1675517872782!5m2!1sid!2sid"
+                    src="{{ config('hotel.map_embed') }}"
                     loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
         </section>
+    </div>
+
+    <div class="sticky-cta">
+        <p class="price">Rp {{ number_format($room->price, 0, ',', '.') }} <small>/ malam</small></p>
+        @if ($request->from)
+            <button type="submit" form="book-now" class="btn btn-gold">Pesan</button>
+        @else
+            <button type="button" class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#checkin">Pesan</button>
+        @endif
     </div>
 @endsection
 

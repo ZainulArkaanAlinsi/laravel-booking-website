@@ -10,6 +10,8 @@
         <h1 class="h-page mb-0">{{ $user->image == null ? 'Tambah' : 'Ubah' }} <em>foto profil.</em></h1>
     </div>
 
+    <form id="delete-photo" action="/myaccount/{{ $user->id }}/delete-foto" method="post">@csrf</form>
+
     <div class="wrap pb-5 account">
         <aside class="panel text-center">
             <img src="{{ $user->image == null ? '/img/default-user.jpg' : asset('storage/' . $user->image) }}"
@@ -17,7 +19,7 @@
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a href="/myaccount" class="btn btn-line">Kembali</a>
                 @if ($user->image != null)
-                    <a href="/myaccount/{{ $user->id }}/delete-foto" class="btn btn-outline-danger">Hapus foto</a>
+                    <button type="submit" form="delete-photo" class="btn btn-outline-danger">Hapus foto</button>
                 @endif
             </div>
         </aside>

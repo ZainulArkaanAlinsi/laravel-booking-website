@@ -11,7 +11,7 @@
         <img src="/img/opt/hero.jpg" alt="Kamar suite dengan tempat tidur besar dan jendela bundar" width="1920"
             height="1440" fetchpriority="high">
         <div class="wrap hero__body">
-            <p class="eyebrow text-white">Booking-Aj &middot; Sentul, Bogor</p>
+            <p class="eyebrow text-white">{{ config('hotel.name') }} &middot; {{ config('hotel.area') }}</p>
             <h1 class="h-hero mb-4" id="hero-title">Menginap dengan<br><em>tenang.</em></h1>
             @include('frontend.sectionindex.form')
         </div>

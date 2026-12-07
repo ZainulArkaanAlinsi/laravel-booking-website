@@ -1,0 +1,9 @@
+{
+    "name": "Booking-Aj",
+    "short_name": "Booking-Aj",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f6f1e7",
+    "theme_color": "#0d1b14",
+    "icons": [{ "src": "/img/logo2.png", "sizes": "736x736", "type": "image/png" }]
+}

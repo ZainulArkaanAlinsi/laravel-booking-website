@@ -16,10 +16,11 @@ use Illuminate\Support\Facades\Route;
 // (Hotel) USER index
 Route::get('/myaccount/edit', [UserController::class, 'cusedit']);
 Route::post('/myaccount/addimage', [UserController::class, 'cusfoto']);
-Route::get('/myaccount/{id}/delete-foto', [UserController::class, 'delfoto']);
+Route::post('/myaccount/{id}/delete-foto', [UserController::class, 'delfoto']);
 Route::post('/myaccount/{id}/update', [UserController::class, 'updatefront']);
 Route::get('/myaccount', [UserController::class, 'profile']);
 Route::get('/history', [UserController::class, 'history']);
+Route::post('/history/{id}/cancel', [OrderController::class, 'cancel']);
 // (Hotel) Index route
 Route::get('/', [IndexController::class, 'index'])->name('index');
 Route::get('/rooms', [IndexController::class, 'room']);
@@ -50,20 +51,20 @@ Route::get('/dashboard', [DashboardController::class, 'index']);
 Route::get('/dashboard/data/room', [RoomController::class, 'index']);
 Route::get('/dashboard/data/room/{room:no}/add-image', [RoomController::class, 'addimage']);
 Route::post('/dashboard/data/room/{room:no}/store-image', [RoomController::class, 'storeimage']);
-Route::any('/dashboard/data/room/26D/image/{id}/delete', [RoomController::class, 'deleteimage']);
+Route::post('/dashboard/data/room/image/{id}/delete', [RoomController::class, 'deleteimage']);
 Route::get('/dashboard/data/room/create', [RoomController::class, 'create']);
 Route::get('/dashboard/data/room/{id}/edit', [RoomController::class, 'edit']);
 Route::get('/dashboard/data/room/{room:no}', [RoomController::class, 'show']);
 Route::post('/dashboard/data/room/{id}/update', [RoomController::class, 'update']);
 Route::post('/dashboard/data/room/post', [RoomController::class, 'post']);
-Route::any('/dashboard/data/room/{id}/delete', [RoomController::class, 'delete'])->name('room.delete');
+Route::post('/dashboard/data/room/{id}/delete', [RoomController::class, 'delete'])->name('room.delete');
 // (Hotel) Status Dashboard Index & function CRUD data
 Route::get('/dashboard/data/status', [StatusController::class, 'index']);
 Route::get('/dashboard/data/status/create', [StatusController::class, 'create']);
 Route::post('/dashboard/data/status/post', [StatusController::class, 'post']);
 Route::get('/dashboard/data/status/{id}/edit', [StatusController::class, 'edit']);
 Route::post('/dashboard/data/status/{id}/update', [StatusController::class, 'update']);
-Route::any('/dashboard/data/status/{id}/delete', [StatusController::class, 'delete']);
+Route::post('/dashboard/data/status/{id}/delete', [StatusController::class, 'delete']);
 // (Hotel) Type Dashboard Index & function CRUD data
 Route::get('/dashboard/data/type', [TypeController::class, 'index']);
 Route::get('/dashboard/data/type/create', [TypeController::class, 'create']);
@@ -77,7 +78,7 @@ Route::get('/dashboard/user/create', [UserController::class, 'create']);
 Route::get('/dashboard/user/{user:username}/edit', [UserController::class, 'edit']);
 Route::post('/dashboard/user/post', [UserController::class, 'post']);
 Route::post('/dashboard/user/update', [UserController::class, 'update']);
-Route::any('/dashboard/user/{id}/delete', [UserController::class, 'delete']);
+Route::post('/dashboard/user/{id}/delete', [UserController::class, 'delete']);
 // (Hotel) Ordering Dashboard (Order offline via admin) payment etc
 Route::get('/dashboard/order', [TransactionController::class, 'index'])->name('transaction.index');
 Route::get('/dashboard/order/history', [TransactionController::class, 'history']);

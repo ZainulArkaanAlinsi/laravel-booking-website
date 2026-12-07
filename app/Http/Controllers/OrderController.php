@@ -147,7 +147,7 @@ class OrderController extends Controller
         }
         $p = Payment::with('Customer', 'Transaction', 'Methode')->findOrFail($id);
         $this->abortUnlessOwner($p->c_id);
-        if (in_array($p->status, ['Pending', Transaction::EXPIRED])) {
+        if ($p->status == 'Pending' || in_array($p->status, Transaction::INACTIVE)) {
             return abort(404);
         }
         return view('frontend.invoice', compact('p'));
@@ -165,6 +165,9 @@ class OrderController extends Controller
         abort_unless($pay, 404);
         if ($this->hasExpired($pay)) {
             return $this->redirectExpired();
+        }
+        if ($pay->status == Transaction::CANCELLED) {
+            return redirect('/history');
         }
         if ($pay->status == 'Pending' && $pay->image != null) {
             return back();
@@ -193,6 +196,21 @@ class OrderController extends Controller
             'image' => $image,
         ]);
         Alert::success('Pembayaran Berhasil', 'Tunggu Konfirmasi!');
+        return redirect('/history');
+    }
+
+    public function cancel($id)
+    {
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+        $payment = Payment::findOrFail($id);
+        $this->abortUnlessOwner($payment->c_id);
+        // Once money may have moved, only the front desk can cancel.
+        abort_unless($payment->status == 'Pending' && $payment->image == null, 404);
+        $payment->close(Transaction::CANCELLED);
+
+        Alert::success('Pesanan Dibatalkan');
         return redirect('/history');
     }
 

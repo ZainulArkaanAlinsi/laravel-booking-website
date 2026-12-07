@@ -18,9 +18,9 @@
             <div>
                 <p class="eyebrow">Hubungi kami</p>
                 <ul class="list-unstyled mb-0">
-                    <li>Sentul, Bogor, Indonesia</li>
-                    <li><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
-                    <li><a href="mailto:info@idnschool.sch.id">info@idnschool.sch.id</a></li>
+                    <li>{{ config('hotel.address') }}</li>
+                    <li><a href="tel:{{ preg_replace('/[^+0-9]/', '', config('hotel.phone')) }}">{{ config('hotel.phone') }}</a></li>
+                    <li><a href="mailto:{{ config('hotel.email') }}">{{ config('hotel.email') }}</a></li>
                 </ul>
             </div>
         </div>

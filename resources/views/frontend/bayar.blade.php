@@ -38,7 +38,7 @@
                 </div>
                 <p class="form-text">Kirim bukti sebelum
                     {{ $pay->deadline()->locale('id')->isoFormat('D MMMM Y, HH.mm') }}
-                    ({{ config('app.timezone') }}). Lewat dari itu pesanan batal.</p>
+                    {{ $pay->deadline()->format('T') }}. Lewat dari itu pesanan batal.</p>
             </section>
 
             <section class="panel">

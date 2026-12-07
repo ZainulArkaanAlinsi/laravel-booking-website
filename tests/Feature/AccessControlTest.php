@@ -99,7 +99,7 @@ class AccessControlTest extends TestCase
         $this->post("/myaccount/{$this->victim->id}/update", [
             'newpassword' => 'hacked', 'confirmation' => 'hacked',
         ])->assertRedirect('/login');
-        $this->get("/myaccount/{$this->victim->id}/delete-foto")->assertRedirect('/login');
+        $this->post("/myaccount/{$this->victim->id}/delete-foto")->assertRedirect('/login');
 
         $this->assertTrue(Hash::check('original', $this->victim->fresh()->password));
     }
@@ -112,7 +112,7 @@ class AccessControlTest extends TestCase
         $this->post("/myaccount/{$this->victim->id}/update", [
             'newpassword' => 'hacked', 'confirmation' => 'hacked',
         ])->assertNotFound();
-        $this->get("/myaccount/{$this->victim->id}/delete-foto")->assertNotFound();
+        $this->post("/myaccount/{$this->victim->id}/delete-foto")->assertNotFound();
         $this->post('/myaccount/addimage', [
             'id' => $this->victim->id, 'image' => UploadedFile::fake()->image('a.jpg'),
         ])->assertNotFound();

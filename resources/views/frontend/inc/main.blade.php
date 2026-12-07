@@ -20,6 +20,7 @@
     </main>
 
     @include('frontend.inc.footer')
+    @include('frontend.inc.tabbar')
 
     @include('vendor.sweetalert.alert')
     @yield('script')

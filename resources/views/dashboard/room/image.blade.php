@@ -46,11 +46,11 @@
                                                                     <h5 class="modal-title me-auto">Image #{{
                                                                         $loop->iteration }}</h5>
                                                                     <div>
-                                                                        <a href="/dashboard/data/room/26D/image/{{ $c->id }}/delete"
-                                                                            class="btn btn-danger"
-                                                                            onclick="return confirm('Are you sure you want to delete this Image?');">
-                                                                            Delete &nbsp;<i class="fas fa-trash"></i>
-                                                                        </a>
+                                                                        <form action="/dashboard/data/room/image/{{ $c->id }}/delete" method="post" class="d-inline"
+                                                                            onsubmit="return confirm('Hapus gambar ini?');">
+                                                                            @csrf
+                                                                            <button type="submit" class="btn btn-danger">Delete &nbsp;<i class="fas fa-trash"></i></button>
+                                                                        </form>
                                                                         <button type="button" class="btn-close"
                                                                             data-dismiss="modal"
                                                                             aria-label="Close"></button>

@@ -36,12 +36,17 @@ class Payment extends Model
         return $this->created_at->copy()->addHours(self::PAYMENT_WINDOW_HOURS);
     }
 
-    /** Marks the booking as expired. Nothing is deleted. */
     public function expire(): void
     {
-        DB::transaction(function () {
-            $this->update(['status' => Transaction::EXPIRED]);
-            $this->transaction()->update(['status' => Transaction::EXPIRED]);
+        $this->close(Transaction::EXPIRED);
+    }
+
+    /** Releases the room without deleting anything. */
+    public function close(string $status): void
+    {
+        DB::transaction(function () use ($status) {
+            $this->update(['status' => $status]);
+            $this->transaction()->update(['status' => $status]);
         });
     }
 

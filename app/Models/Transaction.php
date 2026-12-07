@@ -22,9 +22,15 @@ class Transaction extends Model
     /** Status of a booking whose payment window passed. */
     public const EXPIRED = 'Expired';
 
+    /** Status of a booking the guest cancelled. */
+    public const CANCELLED = 'Cancelled';
+
+    /** Bookings that no longer hold a room or any money. */
+    public const INACTIVE = [self::EXPIRED, self::CANCELLED];
+
     public function scopeActive($query)
     {
-        return $query->where('status', '!=', self::EXPIRED);
+        return $query->whereNotIn('status', self::INACTIVE);
     }
 
     /**
@@ -70,7 +76,7 @@ class Transaction extends Model
     {
         $totalPayment = 0;
         foreach ($this->Payments as $payment) {
-            if ($payment->status == self::EXPIRED) {
+            if (in_array($payment->status, self::INACTIVE)) {
                 continue;
             }
             if ($payment->status == 'Pending') {

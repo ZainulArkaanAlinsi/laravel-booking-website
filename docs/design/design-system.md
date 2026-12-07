@@ -14,7 +14,7 @@ Calm resort, editorial layout: large photography, serif headings, generous spaci
 - Color: ivory `#f6f1e7` (page), cream `#ece4d2`, sand `#ddd2ba` (borders), forest `#14291f` (primary),
   champagne `#c9ae80` (accent on dark), champagne ink `#6f5830` (accent text on light).
 - Type: Cormorant Garamond for headings and prices, Manrope for body text and controls.
-- Radius: 2px. No gradients on surfaces, only the hero and header scrims.
+- Radius: see Mobile section tokens (`--radius`, `--radius-control`). No gradients on surfaces, only the hero and header scrims.
 
 ## Components
 `.btn-primary`, `.btn-line`, `.btn-line-light`, `.btn-gold`, `.booking-bar`, `.room-tile`, `.panel`,
@@ -27,4 +27,14 @@ Calm resort, editorial layout: large photography, serif headings, generous spaci
 - Large photos: serve resized copies from `public/img/opt/`; keep originals.
 
 ## Not covered yet
-About, contact, facilities, account, history, and invoice pages still carry their own inline styles.
+The invoice page still carries its own inline styles.
+
+## Mobile (below 992px)
+
+- Bottom tab bar (`frontend/inc/tabbar.blade.php`): Beranda, Kamar, Pesanan, Akun.
+- Radius: 1.125rem for surfaces, 0.875rem for fields, full pill for buttons.
+- Facility and gallery rows swipe horizontally; room entries are single cards.
+- Room detail keeps a fixed price + book bar above the tab bar.
+- Touch targets at least 48px, 16px form text, safe-area insets.
+- `public/manifest.webmanifest` lets phones add the site to the home screen.
+

@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
@@ -89,6 +90,7 @@ class UserController extends Controller
     {
         $p = User::findOrFail($request->id);
         $c = Customer::findOrFail($p->Customer->id);
+        $request->validate($this->identityRules($p));
 
         $request->validate([
             'name' => 'nullable',
@@ -133,6 +135,7 @@ class UserController extends Controller
             }
             $p->update(['password' => bcrypt($request->newpassword)]);
         } else {
+            $request->validate($this->identityRules($p));
             $request->validate([
                 'name' => 'nullable',
                 'username' => 'nullable',
@@ -161,6 +164,16 @@ class UserController extends Controller
             ]);
         }
         return redirect('/myaccount')->with('success', 'Data berhasil di edit');
+    }
+
+    // Username is the login key and email must stay one per account.
+    private function identityRules(User $user): array
+    {
+        return [
+            'name' => 'sometimes|required|max:255',
+            'username' => ['required', 'min:3', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+        ];
     }
 
     public function delete($id)

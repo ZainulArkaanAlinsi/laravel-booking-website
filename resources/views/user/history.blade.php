@@ -22,9 +22,17 @@
                     @if ($h->status == 'Expired')
                         <span class="status status--wait">Kedaluwarsa</span>
                         <a class="btn btn-line" href="/rooms">Pesan lagi</a>
+                    @elseif ($h->status == 'Cancelled')
+                        <span class="status status--wait">Dibatalkan</span>
+                        <a class="btn btn-line" href="/rooms">Pesan lagi</a>
                     @elseif ($h->status == 'Pending' && $h->image == null)
                         <span class="status status--wait">Belum dibayar</span>
                         <a class="btn btn-primary" href="/bayar/{{ $h->transaction_id }}">Bayar sekarang</a>
+                        <form action="/history/{{ $h->id }}/cancel" method="post"
+                            onsubmit="return confirm('Batalkan pesanan ini?');">
+                            @csrf
+                            <button type="submit" class="btn btn-link text-danger px-0">Batalkan</button>
+                        </form>
                     @elseif ($h->status == 'Pending')
                         <span class="status status--wait">Menunggu konfirmasi</span>
                     @else
