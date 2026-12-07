@@ -152,6 +152,11 @@ class TransactionController extends Controller
 
     public function payDownPayment(Request $request)
     {
+        $request->validate([
+            'check_in' => 'required|date|after_or_equal:today',
+            'check_out' => 'required|date|after:check_in',
+        ]);
+
         $checkin = Carbon::parse($request->check_in);
         $checkout = Carbon::parse($request->check_out);
         $dayDifference = $checkin->diffindays($checkout);
@@ -246,11 +251,7 @@ class TransactionController extends Controller
 
     private function getOccupiedRoomID($stayfrom, $stayto)
     {
-        $occupiedRoomId = Transaction::where([['check_in', '<=', $stayfrom], ['check_out', '>=', $stayto]])
-            ->orWhere([['check_in', '>=', $stayfrom], ['check_in', '<=', $stayto]])
-            ->orWhere([['check_out', '>=', $stayfrom], ['check_out', '<=', $stayto]])
-            ->pluck('room_id');
-        return $occupiedRoomId;
+        return Transaction::overlapping($stayfrom, $stayto)->pluck('room_id');
     }
 
     private function get($request)

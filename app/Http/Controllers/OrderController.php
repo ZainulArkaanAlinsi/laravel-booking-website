@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // Penting: gunakan facade Auth!
+use Illuminate\Support\Facades\Validator;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class OrderController extends Controller
@@ -25,6 +26,11 @@ class OrderController extends Controller
         if (!Auth::check()) {
             Alert::error('Please Login First!');
             return redirect('/login');
+        }
+
+        if (!$this->isValidStay($request->from, $request->to)) {
+            Alert::error('Tanggal Tidak Valid');
+            return back();
         }
 
         $stayfrom = Carbon::parse($request->from);
@@ -62,6 +68,26 @@ class OrderController extends Controller
 
     public function order(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+
+        // Guests may only book for themselves, whatever the form says.
+        if (!Auth::user()->is_admin) {
+            $request->merge(['customer' => Auth::user()->c_id]);
+        }
+
+        if (!$this->isValidStay($request->check_in, $request->check_out)) {
+            Alert::error('Tanggal Tidak Valid');
+            return back();
+        }
+
+        $request->validate([
+            'room' => 'required|exists:rooms,id',
+            'customer' => 'required|exists:customers,id',
+            'payment_method_id' => 'required|exists:payment_methods,id|not_in:1',
+        ]);
+
         $rooms = Room::where('id', $request->room)->first();
         $customers = Customer::where('id', $request->customer)->first();
 
@@ -84,7 +110,7 @@ class OrderController extends Controller
 
         $transaction = $this->storetransaction($request, $rooms);
         $status = 'Pending';
-        $payment = $this->storepayment($request, $transaction, $status);
+        $payment = $this->storepayment($request, $transaction, $rooms->price, $status);
 
         // Notifikasi ke admin
         $superAdmins = User::where('is_admin', 1)->get();
@@ -102,7 +128,11 @@ class OrderController extends Controller
 
     public function invoice($id)
     {
-        $p = Payment::where('id', $id)->with('Customer', 'Transaction', 'Methode')->first();
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+        $p = Payment::with('Customer', 'Transaction', 'Methode')->findOrFail($id);
+        $this->abortUnlessOwner($p->c_id);
         if ($p->status == 'Pending') {
             return abort(404);
         }
@@ -111,7 +141,11 @@ class OrderController extends Controller
 
     public function pembayaran($id)
     {
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
         $t = Transaction::findOrFail($id);
+        $this->abortUnlessOwner($t->c_id);
         $pmi = [1];
         $pay = $t->Payments->whereNotIn('payment_method_id', $pmi)->first();
         if ($pay->status == 'Pending' && $pay->image != null) {
@@ -123,13 +157,18 @@ class OrderController extends Controller
 
     public function bayar(Request $request)
     {
-        $validatedData = $request->validate([
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+        // Check ownership before the upload is written to disk.
+        $payment = Payment::findOrFail($request->id);
+        $this->abortUnlessOwner($payment->c_id);
+        abort_unless($payment->status == 'Pending', 404);
+
+        $request->validate([
             'image' => 'required|image|file|max:3072', // 3MB max
         ]);
-        if ($request->file('image')) {
-            $image = $request->file('image')->store('bukti-images', 'public');
-        }
-        $payment = Payment::findOrFail($request->id);
+        $image = $request->file('image')->store('bukti-images', 'public');
         $payment->update([
             'image' => $image,
         ]);
@@ -148,9 +187,22 @@ class OrderController extends Controller
         ]);
     }
 
-    private function storepayment($request, $transaction, string $status)
+    private function isValidStay($from, $to): bool
     {
-        $price = $request->price;
+        return Validator::make(['from' => $from, 'to' => $to], [
+            'from' => 'required|date|after_or_equal:today',
+            'to' => 'required|date|after:from',
+        ])->passes();
+    }
+
+    // 404 instead of 403 so other people's booking ids are not confirmed.
+    private function abortUnlessOwner($customerId): void
+    {
+        abort_unless(Auth::user()->is_admin || Auth::user()->c_id == $customerId, 404);
+    }
+
+    private function storepayment($request, $transaction, $price, string $status)
+    {
         $count = Payment::count() + 1;
         return Payment::create([
             'c_id' => $request->customer,
