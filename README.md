@@ -31,6 +31,19 @@ The app runs at http://127.0.0.1:8000.
 
 The seeders create demo accounts for local development. Change or remove them before the app is reachable by anyone else.
 
+## Booking rules
+
+- The guest pays a 50% down payment for the whole stay; the rest is paid at the hotel.
+- An online booking with no transfer receipt after 24 hours is marked `Expired` and the room is free again. Nothing is deleted.
+
+The expiry runs through the Laravel scheduler. Locally use `php artisan schedule:work`. On a server add one cron entry:
+
+```cron
+* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+The first run also expires older unpaid bookings that are already past the window.
+
 ## Tests
 
 ```bash

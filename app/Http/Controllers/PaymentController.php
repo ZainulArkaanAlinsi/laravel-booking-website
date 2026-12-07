@@ -87,7 +87,8 @@ class PaymentController extends Controller
 
     public function confirmation(Request $request)
     {
-        $pay = Payment::findOrFail($request->id);
+        // An expired booking may already have been taken by someone else.
+        $pay = Payment::where('status', 'Pending')->findOrFail($request->id);
         $pay->update([
             'status' => 'Down Payment'
         ]);

@@ -16,13 +16,25 @@ class Transaction extends Model
         'check_out' => 'datetime',
     ];
 
+    /** Share of the whole stay paid up front, online and at the front desk. */
+    public const DOWN_PAYMENT_RATE = 0.5;
+
+    /** Status of a booking whose payment window passed. */
+    public const EXPIRED = 'Expired';
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', '!=', self::EXPIRED);
+    }
+
     /**
      * Stays that share at least one night with the given range.
      * Check-out and check-in on the same day do not overlap.
      */
     public function scopeOverlapping($query, $from, $to)
     {
-        return $query->whereDate('check_in', '<', Carbon::parse($to)->toDateString())
+        return $query->active()
+            ->whereDate('check_in', '<', Carbon::parse($to)->toDateString())
             ->whereDate('check_out', '>', Carbon::parse($from)->toDateString());
     }
 
@@ -58,6 +70,9 @@ class Transaction extends Model
     {
         $totalPayment = 0;
         foreach ($this->Payments as $payment) {
+            if ($payment->status == self::EXPIRED) {
+                continue;
+            }
             if ($payment->status == 'Pending') {
                 $totalPayment = 0;
             } else {

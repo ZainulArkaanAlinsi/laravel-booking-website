@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // Penting: gunakan facade Auth!
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -58,12 +59,13 @@ class OrderController extends Controller
         $price = $room->price;
         $dayDifference = $stayfrom->diffInDays($stayuntil);
         $total = $price * $dayDifference;
+        $downPayment = $total * Transaction::DOWN_PAYMENT_RATE;
 
         // Exclude metode pembayaran tertentu (misal: id 1)
         $paymentmethodnotid = [1];
         $paymentmet = PaymentMethod::whereNotIn('id', $paymentmethodnotid)->get();
 
-        return view('frontend.order', compact('customer', 'room', 'stayfrom', 'dayDifference', 'stayuntil', 'total', 'paymentmet'));
+        return view('frontend.order', compact('customer', 'room', 'stayfrom', 'dayDifference', 'stayuntil', 'total', 'downPayment', 'paymentmet'));
     }
 
     public function order(Request $request)
@@ -108,9 +110,22 @@ class OrderController extends Controller
             return redirect('myaccount');
         }
 
-        $transaction = $this->storetransaction($request, $rooms);
-        $status = 'Pending';
-        $payment = $this->storepayment($request, $transaction, $rooms->price, $status);
+        // Lock the room row so two guests cannot book the same nights at once.
+        $booking = DB::transaction(function () use ($request, $rooms, $stayfrom, $stayuntil) {
+            Room::whereKey($rooms->id)->lockForUpdate()->first();
+            if (Transaction::where('room_id', $rooms->id)->overlapping($stayfrom, $stayuntil)->exists()) {
+                return null;
+            }
+            $transaction = $this->storetransaction($request, $rooms);
+
+            return [$transaction, $this->storepayment($request, $transaction, 'Pending')];
+        });
+
+        if (!$booking) {
+            Alert::error('Kamar Tidak Tersedia');
+            return back();
+        }
+        [$transaction, $payment] = $booking;
 
         // Notifikasi ke admin
         $superAdmins = User::where('is_admin', 1)->get();
@@ -121,9 +136,8 @@ class OrderController extends Controller
         }
         event(new RefreshDashboardEvent("Someone reserved a room"));
 
-        $inv = Payment::where('c_id', $request->customer)->orderBy('id', 'desc')->first();
         Alert::success('Thanks!', 'Room ' . $rooms->no . ' Has been reservated. Please Pay now!');
-        return redirect('/bayar/' . $inv->Transaction->id);
+        return redirect('/bayar/' . $transaction->id);
     }
 
     public function invoice($id)
@@ -133,7 +147,7 @@ class OrderController extends Controller
         }
         $p = Payment::with('Customer', 'Transaction', 'Methode')->findOrFail($id);
         $this->abortUnlessOwner($p->c_id);
-        if ($p->status == 'Pending') {
+        if (in_array($p->status, ['Pending', Transaction::EXPIRED])) {
             return abort(404);
         }
         return view('frontend.invoice', compact('p'));
@@ -148,11 +162,14 @@ class OrderController extends Controller
         $this->abortUnlessOwner($t->c_id);
         $pmi = [1];
         $pay = $t->Payments->whereNotIn('payment_method_id', $pmi)->first();
+        abort_unless($pay, 404);
+        if ($this->hasExpired($pay)) {
+            return $this->redirectExpired();
+        }
         if ($pay->status == 'Pending' && $pay->image != null) {
             return back();
         }
-        $price = Room::where('id', $t->Room->id)->first()->price;
-        return view('frontend.bayar', compact('t', 'price', 'pay'));
+        return view('frontend.bayar', compact('t', 'pay'));
     }
 
     public function bayar(Request $request)
@@ -163,6 +180,9 @@ class OrderController extends Controller
         // Check ownership before the upload is written to disk.
         $payment = Payment::findOrFail($request->id);
         $this->abortUnlessOwner($payment->c_id);
+        if ($this->hasExpired($payment)) {
+            return $this->redirectExpired();
+        }
         abort_unless($payment->status == 'Pending', 404);
 
         $request->validate([
@@ -201,8 +221,25 @@ class OrderController extends Controller
         abort_unless(Auth::user()->is_admin || Auth::user()->c_id == $customerId, 404);
     }
 
-    private function storepayment($request, $transaction, $price, string $status)
+    // Enforces the deadline even if the scheduler has not run yet.
+    private function hasExpired(Payment $payment): bool
     {
+        if ($payment->isOverdue()) {
+            $payment->expire();
+        }
+
+        return $payment->status == Transaction::EXPIRED;
+    }
+
+    private function redirectExpired()
+    {
+        Alert::error('Pesanan Kedaluwarsa', 'Batas waktu pembayaran sudah lewat.');
+        return redirect('/history');
+    }
+
+    private function storepayment($request, $transaction, string $status)
+    {
+        $price = round($transaction->getTotalPrice() * Transaction::DOWN_PAYMENT_RATE, 2);
         $count = Payment::count() + 1;
         return Payment::create([
             'c_id' => $request->customer,

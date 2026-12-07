@@ -19,7 +19,10 @@
                     <p class="price">Rp {{ number_format($h->price, 0, ',', '.') }}</p>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-3">
-                    @if ($h->status == 'Pending' && $h->image == null)
+                    @if ($h->status == 'Expired')
+                        <span class="status status--wait">Kedaluwarsa</span>
+                        <a class="btn btn-line" href="/rooms">Pesan lagi</a>
+                    @elseif ($h->status == 'Pending' && $h->image == null)
                         <span class="status status--wait">Belum dibayar</span>
                         <a class="btn btn-primary" href="/bayar/{{ $h->transaction_id }}">Bayar sekarang</a>
                     @elseif ($h->status == 'Pending')

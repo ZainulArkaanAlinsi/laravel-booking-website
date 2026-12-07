@@ -29,9 +29,16 @@
                     <dd>{{ $pay->Methode->nama }}</dd>
                 </dl>
                 <div class="total">
-                    <span class="eyebrow">Harga per malam</span>
-                    <p class="price">Rp {{ number_format($price, 0, ',', '.') }}</p>
+                    <span class="eyebrow">Total menginap</span>
+                    <p class="price">Rp {{ number_format($t->getTotalPrice(), 0, ',', '.') }}</p>
                 </div>
+                <div class="total">
+                    <span class="eyebrow">Transfer sekarang (uang muka)</span>
+                    <p class="price">Rp {{ number_format($pay->price, 0, ',', '.') }}</p>
+                </div>
+                <p class="form-text">Kirim bukti sebelum
+                    {{ $pay->deadline()->locale('id')->isoFormat('D MMMM Y, HH.mm') }}
+                    ({{ config('app.timezone') }}). Lewat dari itu pesanan batal.</p>
             </section>
 
             <section class="panel">

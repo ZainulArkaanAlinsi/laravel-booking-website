@@ -14,6 +14,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use App\Models\Payment;
 use App\Notifications\NewRoomReservationDownPayment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -34,7 +35,7 @@ class TransactionController extends Controller
             abort(404);
         }
         $today = Carbon::now()->isoFormat('Y-M-D');
-        $transaction = Transaction::with('Customer', 'Payments')->where('check_out', '>=', $today)->orderby('id', 'desc')->get();
+        $transaction = Transaction::active()->with('Customer', 'Payments')->where('check_out', '>=', $today)->orderby('id', 'desc')->get();
         return view('dashboard.order.index', compact('transaction'));
     }
 
@@ -48,8 +49,8 @@ class TransactionController extends Controller
             abort(404);
         }
         $p = Carbon::now();
-        $transaction = Transaction::where('check_out', '>=', $p)->get();
-        $transactionexpired = Transaction::where('check_out', '<', $p)->get();
+        $transaction = Transaction::active()->where('check_out', '>=', $p)->get();
+        $transactionexpired = Transaction::active()->where('check_out', '<', $p)->get();
         return view('dashboard.order.historyorder', compact('transaction', 'transactionexpired', 'p'));
     }
 
@@ -145,7 +146,7 @@ class TransactionController extends Controller
         $price = $room->price;
         $dayDifference = $stayfrom->diffindays($stayuntil);
         $total = $price * $dayDifference;
-        $downPayment = ($price * $dayDifference) * 0.5;
+        $downPayment = ($price * $dayDifference) * Transaction::DOWN_PAYMENT_RATE;
         return view('dashboard.order.confirmation', compact('uri', 'dayDifference', 'customer', 'room', 'stayfrom', 'stayuntil', 'total', 'downPayment'));
     }
 
@@ -162,22 +163,27 @@ class TransactionController extends Controller
         $dayDifference = $checkin->diffindays($checkout);
         $rooms = Room::where('id', $request->room)->first();
         $customers = Customer::where('id', $request->customer)->first();
-        $minimumDownPayment = ($rooms->price * $dayDifference) * 0.5;
+        $minimumDownPayment = ($rooms->price * $dayDifference) * Transaction::DOWN_PAYMENT_RATE;
         $request->validate([
             'downPayment' => 'required|numeric|gte:' . $minimumDownPayment
         ]);
 
-        $occupiedRoomId = $this->getOccupiedRoomID($request->check_in, $request->check_out);
-        $occupiedRoomIdInArray = $occupiedRoomId->toArray();
+        // Same room lock as the online flow, so both cannot take the same nights.
+        $booking = DB::transaction(function () use ($request, $rooms) {
+            Room::whereKey($rooms->id)->lockForUpdate()->first();
+            if ($this->getOccupiedRoomID($request->check_in, $request->check_out)->contains($rooms->id)) {
+                return null;
+            }
+            $transaction = $this->storetransaction($request, $rooms);
 
-        if (in_array($rooms->id, $occupiedRoomIdInArray)) {
+            return [$transaction, $this->storepayment($request, $transaction, 'Down Payment')];
+        });
+
+        if (!$booking) {
             Alert::error('Invalid', 'Sorry, Room Already Serve!');
             return back();
         }
-
-        $transaction = $this->storetransaction($request, $rooms);
-        $status = 'Down Payment';
-        $payment = $this->storepayment($request, $transaction, $status);
+        [$transaction, $payment] = $booking;
 
         $superAdmins = User::where('is_admin', 1)->get();
 

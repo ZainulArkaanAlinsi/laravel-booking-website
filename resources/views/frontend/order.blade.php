@@ -41,6 +41,11 @@
                     <span class="eyebrow">Total</span>
                     <p class="price">Rp {{ number_format($total, 0, ',', '.') }}</p>
                 </div>
+                <div class="total">
+                    <span class="eyebrow">Uang muka 50% (dibayar sekarang)</span>
+                    <p class="price">Rp {{ number_format($downPayment, 0, ',', '.') }}</p>
+                </div>
+                <p class="form-text">Sisa dibayar di hotel. Pesanan batal jika bukti transfer tidak dikirim dalam 24 jam.</p>
 
                 <div class="my-4">
                     <label class="form-label" for="paymentmethod">Metode pembayaran</label>
