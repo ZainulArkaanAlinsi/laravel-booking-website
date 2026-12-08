@@ -94,6 +94,19 @@ class AccountSafetyTest extends TestCase
         $this->assertNull($this->other->fresh());
     }
 
+    public function test_registration_needs_a_password_of_at_least_eight_characters(): void
+    {
+        $form = ['name' => 'Baru', 'username' => 'pendaftar'];
+
+        $this->post('/register', $form + ['password' => 'pendek7', 'password_confirmation' => 'pendek7'])
+            ->assertSessionHasErrors('password');
+        $this->assertNull(User::where('username', 'pendaftar')->first());
+
+        $this->post('/register', $form + ['password' => 'delapan8', 'password_confirmation' => 'delapan8'])
+            ->assertSessionHasNoErrors();
+        $this->assertNotNull(User::where('username', 'pendaftar')->first());
+    }
+
     public function test_destructive_links_no_longer_work_with_get(): void
     {
         $this->actingAs($this->admin);

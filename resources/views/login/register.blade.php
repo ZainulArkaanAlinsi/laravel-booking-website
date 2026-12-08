@@ -11,7 +11,7 @@
                 @foreach ([
                     'name' => ['Nama lengkap', 'text', 'name'],
                     'username' => ['Username', 'text', 'username'],
-                    'password' => ['Password', 'password', 'new-password'],
+                    'password' => ['Password (min 8)', 'password', 'new-password'],
                     'password_confirmation' => ['Ulangi', 'password', 'new-password'],
                 ] as $field => [$label, $type, $auto])
                     <div class="row-field">

@@ -45,7 +45,7 @@ class LoginController extends Controller
         $validated = $request->validate([
             'name' =>  'required|max:255',
             'username' => ['required', 'min:3', 'max:255', 'unique:users'],
-            'password' => ['required', 'min:3', 'max:255', 'confirmed'],
+            'password' => ['required', 'min:8', 'max:255', 'confirmed'],
         ]);
 
         // Membuat customer baru
