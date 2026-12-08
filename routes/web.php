@@ -47,5 +47,5 @@ Route::middleware('admin')->group(function () {
 Route::get('/login', [LoginController::class, 'index'])->middleware('guest');
 Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::get('/register', [LoginController::class, 'register'])->middleware('guest');
-Route::post('/register', [LoginController::class, 'store']);
+Route::post('/register', [LoginController::class, 'store'])->middleware('throttle:5,1');
 Route::any('/logout', [LoginController::class, 'logout']);

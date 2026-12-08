@@ -1,4 +1,16 @@
-# Deploy to a free or small Ubuntu server
+# Deploy
+
+## Render free plan (demo)
+
+`Dockerfile`, `docker/start.sh` and `render.yaml` run the app with SQLite. Free services sleep after 15 minutes without traffic and have no persistent disk, so accounts, bookings and uploaded photos are lost on every restart.
+
+1. In the Render dashboard choose **New > Blueprint** and select this repository (branch `main`).
+2. When asked, enter `LITEAPI_KEY`. Use a **sandbox** key; booking stays closed with any other key.
+3. Wait for the first build, then open the `onrender.com` address.
+
+No demo accounts are created. Register on the site to try booking.
+
+## Ubuntu server (permanent data)
 
 Target: Ubuntu 24.04 (Oracle Cloud Always Free or a small VPS). **These steps have not been run on a real server yet.** Check each one.
 
@@ -26,7 +38,7 @@ sudo mysql -e "CREATE DATABASE booking; CREATE USER 'booking'@'localhost' IDENTI
 sudo git clone https://github.com/ZainulArkaanAlinsi/laravel-booking-website.git /var/www/booking
 sudo chown -R $USER:www-data /var/www/booking
 cd /var/www/booking
-git checkout feature/hotel-marketplace
+git checkout main
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 cp .env.example .env
