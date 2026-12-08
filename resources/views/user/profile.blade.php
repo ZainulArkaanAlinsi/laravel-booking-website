@@ -17,7 +17,7 @@
     </div>
 
     <div class="wrap pb-5 account">
-        <aside class="panel text-center">
+        <aside class="profile-head text-center">
             <img src="{{ $avatar }}" alt="Foto profil" class="avatar mb-3">
             <p class="mb-1">{{ $customer->job ?? '-' }}</p>
             <p class="lead-muted mx-auto">{{ $customer->address ?? '-' }}</p>
@@ -34,10 +34,10 @@
                 @endif
             @endforeach
 
-            <form action="/myaccount/{{ $user->id }}/update" method="post" autocomplete="off" class="panel">
+            <form action="/myaccount/{{ $user->id }}/update" method="post" autocomplete="off" class="ios-section">
                 @csrf
                 <h2 class="h3 mb-3">Data diri</h2>
-                <div class="row g-3">
+                <div class="ios-group">
                     @foreach ([
                         ['name', 'Nama', 'text', $customer->name, true],
                         ['username', 'Username', 'text', $user->username, true],
@@ -49,7 +49,7 @@
                         ['job', 'Pekerjaan', 'text', $customer->job, false],
                         ['card_number', 'Nomor kartu', 'text', $user->card_number, false],
                     ] as [$field, $label, $type, $value, $required])
-                        <div class="col-md-6">
+                        <div class="ios-row">
                             <label class="form-label" for="{{ $field }}">{{ $label }}{{ $required ? ' *' : '' }}</label>
                             <input type="{{ $type }}" class="form-control @error($field) is-invalid @enderror"
                                 name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $value) }}"
@@ -59,8 +59,8 @@
                             @enderror
                         </div>
                     @endforeach
-                    <fieldset class="col-md-6">
-                        <legend class="form-label">Jenis kelamin</legend>
+                    <fieldset class="ios-row">
+                        <legend class="form-label float-start w-auto">Jenis kelamin</legend>
                         @foreach (['L' => 'Pria', 'P' => 'Wanita'] as $value => $label)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="jk" value="{{ $value }}"
@@ -73,15 +73,15 @@
                 <button type="submit" class="btn btn-primary mt-4">Simpan</button>
             </form>
 
-            <form action="/myaccount/{{ $user->id }}/update" method="post" class="panel">
+            <form action="/myaccount/{{ $user->id }}/update" method="post" class="ios-section">
                 @csrf
                 <h2 class="h3 mb-3">Ganti password</h2>
-                <div class="row g-3">
-                    <div class="col-md-6">
+                <div class="ios-group">
+                    <div class="ios-row">
                         <label class="form-label" for="newpassword">Password baru</label>
                         <input type="password" class="form-control" name="newpassword" id="newpassword" required>
                     </div>
-                    <div class="col-md-6">
+                    <div class="ios-row">
                         <label class="form-label" for="confirmation">Ulangi password</label>
                         <input type="password" class="form-control" name="confirmation" id="confirmation" required>
                     </div>

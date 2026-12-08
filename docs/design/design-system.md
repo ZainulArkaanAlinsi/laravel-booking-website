@@ -60,3 +60,9 @@ Every section has its own composition. Do not reuse one card pattern across them
 | Booking history | Ticket stubs |
 | Search results | Compact rows |
 | Room specs | Icon widgets |
+
+## iPhone look
+
+- System font and sentence case on all screens; the serif is only for the wordmark.
+- Forms use inset grouped lists (`.ios-group` / `.ios-row`), switches and a guest stepper.
+- The mobile menu is a light grouped list.

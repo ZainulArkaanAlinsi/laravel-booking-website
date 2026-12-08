@@ -17,17 +17,19 @@
 
             <form action="/login" method="post" autocomplete="off" class="mt-4">
                 @csrf
-                <div class="mb-3">
+                <div class="ios-group mb-3">
+                <div class="ios-row">
                     <label class="form-label" for="username">Username</label>
                     <input type="text" name="username" id="username" class="form-control" required autofocus
                         value="{{ Cookie::get('username') ?? '' }}">
                 </div>
-                <div class="mb-3">
+                <div class="ios-row">
                     <label class="form-label" for="password">Password</label>
                     <input type="password" name="password" id="password" class="form-control" required>
                 </div>
-                <div class="form-check mb-4">
-                    <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1"
+                </div>
+                <div class="form-check form-switch mb-4">
+                    <input type="checkbox" class="form-check-input" role="switch" id="remember" name="remember" value="1"
                         @checked(Cookie::has('username'))>
                     <label for="remember" class="form-check-label">Ingat saya</label>
                 </div>

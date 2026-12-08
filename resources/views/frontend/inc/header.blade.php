@@ -19,7 +19,7 @@
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
             <div class="offcanvas-header">
                 <p class="brand m-0" id="offcanvasNavbarLabel">Booking-Aj</p>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                     aria-label="Tutup menu"></button>
             </div>
             <div class="offcanvas-body align-items-lg-center">

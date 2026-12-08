@@ -17,13 +17,14 @@
 
             <form action="/register" method="post" class="mt-4">
                 @csrf
+                <div class="ios-group mb-3">
                 @foreach ([
                     'name' => ['Nama lengkap', 'text'],
                     'username' => ['Username', 'text'],
                     'password' => ['Password', 'password'],
                     'password_confirmation' => ['Ulangi password', 'password'],
                 ] as $field => [$label, $type])
-                    <div class="mb-3">
+                    <div class="ios-row">
                         <label class="form-label" for="{{ $field }}">{{ $label }}</label>
                         <input type="{{ $type }}" name="{{ $field }}" id="{{ $field }}" required
                             class="form-control @error($field) is-invalid @enderror"
@@ -33,6 +34,7 @@
                         @enderror
                     </div>
                 @endforeach
+                </div>
                 <button type="submit" class="btn btn-primary w-100 mt-2">Daftar</button>
             </form>
 

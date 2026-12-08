@@ -98,3 +98,23 @@ document.querySelectorAll('.booking-bar').forEach((form) => {
     form.addEventListener('change', update);
     update();
 });
+
+// Guest count as a stepper, like iOS. The number input stays the source of truth.
+document.querySelectorAll('.booking-bar input[name="count"]').forEach((input) => {
+    const box = document.createElement('div');
+    box.className = 'stepper';
+    input.before(box);
+    const button = (step, label, text) => {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.textContent = text;
+        element.setAttribute('aria-label', label);
+        element.addEventListener('click', () => {
+            if (step > 0) input.stepUp();
+            else input.stepDown();
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        return element;
+    };
+    box.append(button(-1, 'Kurangi tamu', '−'), input, button(1, 'Tambah tamu', '+'));
+});
