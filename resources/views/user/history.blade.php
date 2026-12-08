@@ -11,6 +11,14 @@
     </div>
 
     <div class="wrap pb-5">
+        @foreach (['success' => 'success', 'error' => 'danger'] as $key => $style)
+            @if (session($key))
+                <div class="alert alert-{{ $style }}" role="alert">{{ session($key) }}</div>
+            @endif
+        @endforeach
+
+        @include('user.hotel-bookings')
+
         @forelse ($his as $h)
             <article class="ticket {{ in_array($h->status, ['Expired', 'Cancelled']) ? 'ticket--off' : '' }}">
                 <div class="ticket__main">
@@ -42,11 +50,13 @@
                 </div>
             </article>
         @empty
+            @if ($hotelBookings->isEmpty())
             <div class="panel">
                 <h2 class="h-card">Belum ada pesanan</h2>
                 <p class="lead-muted">Pesanan Anda akan muncul di sini.</p>
                 <a class="btn btn-primary" href="/rooms">Cari kamar</a>
             </div>
+            @endif
         @endforelse
 
         <div class="d-flex justify-content-center mt-4">{{ $his->links('pagination::bootstrap-5') }}</div>

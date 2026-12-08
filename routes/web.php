@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HotelBookingController;
 use App\Http\Controllers\HotelSearchController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LoginController;
@@ -34,6 +35,13 @@ Route::get('/pesan', [IndexController::class, 'pesan'])->name('pesan');
 Route::middleware('throttle:30,1')->group(function () {
     Route::get('/hotels', [HotelSearchController::class, 'index']);
     Route::get('/hotels/{id}', [HotelSearchController::class, 'show'])->where('id', '[A-Za-z0-9_-]+');
+});
+// Marketplace booking (sandbox only)
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/hotel-checkout', [HotelBookingController::class, 'checkout']);
+    Route::post('/hotel-book', [HotelBookingController::class, 'store'])->block(60, 60);
+    Route::post('/hotel-bookings/{booking}/refresh', [HotelBookingController::class, 'refresh']);
+    Route::post('/hotel-bookings/{booking}/cancel', [HotelBookingController::class, 'cancel']);
 });
 // (Hotel) Order index
 Route::get('/invoice/{id}', [OrderController::class, 'invoice']);

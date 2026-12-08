@@ -102,7 +102,8 @@ class LiteApi
                 }
 
                 // Keep only what the list shows, so the cached result stays small.
-                return Arr::only($hotel, ['id', 'name', 'address', 'main_photo', 'rating', 'stars', 'review_count']) + ['offer' => $offers[0]];
+                return Arr::only($hotel, ['id', 'name', 'address', 'main_photo', 'rating', 'stars', 'review_count'])
+                    + ['offer' => Arr::except($offers[0], 'offer_id')];
             })
             ->filter()
             ->sortBy('offer.price')
@@ -134,6 +135,46 @@ class LiteApi
         ]));
     }
 
+    /** Booking is only open with a sandbox key: no real payment is collected yet. */
+    public function bookingEnabled(): bool
+    {
+        return str_starts_with((string) config('services.liteapi.key'), 'sand');
+    }
+
+    public function prebook(string $offerId): array
+    {
+        return $this->send(
+            fn (PendingRequest $http) => $http->post('/rates/prebook', ['offerId' => $offerId, 'usePaymentSdk' => false]),
+            'book_url',
+        )['data'] ?? [];
+    }
+
+    public function book(string $prebookId, string $reference, array $guest): array
+    {
+        $person = ['firstName' => $guest['first_name'], 'lastName' => $guest['last_name'], 'email' => $guest['email']];
+
+        return $this->send(fn (PendingRequest $http) => $http->post('/rates/book', [
+            'prebookId' => $prebookId,
+            'clientReference' => $reference,
+            'holder' => $person + ['phone' => $guest['phone']],
+            'guests' => [['occupancyNumber' => 1] + $person],
+            // Sandbox simulation: no card is collected and nothing is charged.
+            'payment' => ['method' => 'ACC_CREDIT_CARD'],
+        ]), 'book_url')['data'] ?? [];
+    }
+
+    public function cancel(string $bookingId): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->put('/bookings/' . rawurlencode($bookingId)), 'book_url')['data'] ?? [];
+    }
+
+    public function findBooking(string $reference): ?array
+    {
+        $body = $this->send(fn (PendingRequest $http) => $http->get('/bookings', ['clientReference' => $reference]), 'book_url');
+
+        return $body['data'][0] ?? null;
+    }
+
     /**
      * Flatten one hotel result into offers, cheapest first.
      *
@@ -155,6 +196,7 @@ class LiteApi
                 }
 
                 $offers[] = [
+                    'offer_id' => $roomType['offerId'] ?? null,
                     'name' => $rate['name'] ?? 'Kamar',
                     'board' => $rate['boardName'] ?? null,
                     'price' => max((float) $total, $floor),
@@ -178,7 +220,7 @@ class LiteApi
         return $this->send(fn (PendingRequest $http) => $http->get($path, $query))['data'] ?? [];
     }
 
-    private function send(callable $call): array
+    private function send(callable $call, string $host = 'url'): array
     {
         if (! $this->configured()) {
             throw new RuntimeException('LITEAPI_KEY is not set.');
@@ -188,7 +230,7 @@ class LiteApi
         // readable message instead of a fatal "maximum execution time" error.
         set_time_limit(90);
 
-        $http = Http::baseUrl(config('services.liteapi.url'))
+        $http = Http::baseUrl(config('services.liteapi.' . $host))
             ->withHeaders(['X-API-Key' => config('services.liteapi.key')])
             ->acceptJson()
             ->connectTimeout(5)

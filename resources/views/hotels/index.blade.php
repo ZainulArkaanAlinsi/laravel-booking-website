@@ -12,6 +12,9 @@
     </div>
 
     <div class="wrap pb-5">
+        @if (session('error'))
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+        @endif
         @if (! $configured)
             <div class="panel">
                 <h2 class="h-card">Pencarian hotel belum aktif</h2>

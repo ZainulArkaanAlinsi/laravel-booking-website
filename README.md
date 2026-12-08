@@ -72,9 +72,9 @@ The feature tests force an in-memory SQLite database, so they need the `pdo_sqli
 - Serve over HTTPS
 - Remove or change the seeded accounts
 
-## Hotel marketplace (stage 1, search only)
+## Hotel marketplace
 
-`/hotels` searches real hotel inventory in Indonesia through [LiteAPI](https://docs.nuitee.com). Booking and payment are not built yet.
+`/hotels` searches real hotel inventory in Indonesia through [LiteAPI](https://docs.nuitee.com). With a **sandbox** key, logged-in users can also book and cancel as a simulation: no card is collected and nothing is charged. Booking is switched off for any other key until real payment is built. Run `php artisan migrate` to create the `hotel_bookings` table.
 
 1. Create an account and copy a **sandbox** key.
 2. Add `LITEAPI_KEY=your-key` to `.env`. Never commit it or put it in front-end code.

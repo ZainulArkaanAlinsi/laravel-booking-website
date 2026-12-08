@@ -22,6 +22,10 @@
     <div class="wrap py-4">
         @include('hotels.form', ['action' => '/hotels/' . $id, 'button' => 'Cek harga', 'cities' => null])
 
+        @if (session('error'))
+            <div class="alert alert-danger mt-3" role="alert">{{ session('error') }}</div>
+        @endif
+
         <div class="mt-4">
             @if ($failed)
                 <div class="alert alert-danger" role="alert">Data hotel sedang tidak bisa diambil. Coba lagi sebentar.</div>
@@ -42,10 +46,16 @@
                             @if ($offer['extras'] > 0)
                                 <p class="small mb-0">+ Rp {{ number_format($offer['extras'], 0, ',', '.') }} dibayar terpisah</p>
                             @endif
+                            @isset($offer['key'])
+                                <form action="/hotel-checkout" method="POST" data-loading="Memeriksa…">
+                                    @csrf
+                                    <input type="hidden" name="offer" value="{{ $offer['key'] }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Pesan</button>
+                                </form>
+                            @endisset
                         </div>
                     </article>
                 @endforeach
-                <p class="lead-muted small">Pemesanan online belum dibuka.</p>
             @endif
         </div>
 

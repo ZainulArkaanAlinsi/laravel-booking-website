@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Services\LiteApi;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class HotelSearchController extends Controller
@@ -95,6 +97,24 @@ class HotelSearchController extends Controller
         }
 
         abort_if(! $failed && empty($hotel['name']), 404);
+
+        // Remember each bookable offer on the server; the page only gets a random key.
+        if ($search && $api->bookingEnabled()) {
+            foreach ($offers as $index => $offer) {
+                if (empty($offer['offer_id'])) {
+                    continue;
+                }
+
+                $offers[$index]['key'] = Str::random(40);
+                Cache::put('hotel.offer.' . $offers[$index]['key'], $offer + [
+                    'hotel_id' => $id,
+                    'hotel_name' => $hotel['name'],
+                    'from' => $search['from'],
+                    'to' => $search['to'],
+                    'adults' => (int) $search['adults'],
+                ], now()->addMinutes(20));
+            }
+        }
 
         return view('hotels.show', compact('hotel', 'offers', 'search', 'failed', 'id'));
     }

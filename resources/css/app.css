@@ -1126,3 +1126,7 @@ ul.rail span.poster { display: block; aspect-ratio: 4 / 3; }
 .hotel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.75rem; color: var(--muted); }
 .hotel-meta__stars { color: #c98a12; letter-spacing: 0.05em; }
 .hotel-meta__score { padding: 0.1rem 0.45rem; border-radius: 0.4rem; background: var(--forest); color: var(--ivory); font-weight: 700; }
+
+.switch-row { display: flex; align-items: center; padding-left: 0; }
+.switch-row .form-check-input { float: none; flex-shrink: 0; margin: 0 0.75rem 0 0; }
+.switch-row .form-check-label { line-height: 1.4; }

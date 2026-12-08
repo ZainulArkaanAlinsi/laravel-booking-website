@@ -35,6 +35,7 @@ return [
     'liteapi' => [
         'key' => env('LITEAPI_KEY'),
         'url' => env('LITEAPI_URL', 'https://api.liteapi.travel/v3.0'),
+        'book_url' => env('LITEAPI_BOOK_URL', 'https://book.liteapi.travel/v3.0'),
         'currency' => 'IDR',
     ],
 

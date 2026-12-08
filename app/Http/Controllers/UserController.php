@@ -246,6 +246,8 @@ class UserController extends Controller
         $user = Auth::user();
         $not = [1];
         $his = Payment::where('c_id', $id)->orderby('id', 'desc')->wherenotin('payment_method_id', $not)->paginate(10);
-        return view('user.history', compact('his', 'user'));
+        $hotelBookings = \App\Models\HotelBooking::where('user_id', $user->id)->latest('id')->limit(50)->get();
+
+        return view('user.history', compact('his', 'user', 'hotelBookings'));
     }
 }
