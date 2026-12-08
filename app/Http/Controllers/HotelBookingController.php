@@ -44,6 +44,10 @@ class HotelBookingController extends Controller
 
         $tag = $prebook['roomTypes'][0]['rates'][0]['cancellationPolicies']['refundableTag'] ?? null;
 
+        // Prebook returns the raw rate. Never charge below the price the guest was shown,
+        // which already respects the provider's minimum selling price.
+        $price = max((float) $prebook['price'], (float) $offer['price']);
+
         $checkout = [
             'prebook_id' => $prebook['prebookId'],
             'reference' => (string) Str::uuid(),
@@ -57,7 +61,7 @@ class HotelBookingController extends Controller
             'check_in' => $offer['from'],
             'check_out' => $offer['to'],
             'adults' => $offer['adults'],
-            'price' => (float) $prebook['price'],
+            'price' => $price,
             'currency' => $prebook['currency'] ?? 'IDR',
             'refundable' => $tag ? $tag === 'RFN' : $offer['refundable'],
         ];
@@ -66,7 +70,7 @@ class HotelBookingController extends Controller
         return view('hotels.checkout', [
             'checkout' => $checkout,
             'extras' => $offer['extras'],
-            'priceChanged' => (int) ($prebook['priceDifferencePercent'] ?? 0) !== 0,
+            'priceChanged' => round($price) !== round((float) $offer['price']),
             'termsChanged' => ! empty($prebook['cancellationChanged']) || ! empty($prebook['boardChanged']),
             'user' => Auth::user(),
         ]);

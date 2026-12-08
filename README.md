@@ -155,7 +155,6 @@ Every provider call is faked and tests use an in-memory SQLite database (`pdo_sq
 
 - Not deployed yet, so there is no public demo.
 - No real payment.
-- The price confirmed at checkout can differ from the price shown on the hotel page.
 - Checked in desktop browsers at phone and desktop widths, not yet on a real phone.
 
 ## Note on older versions

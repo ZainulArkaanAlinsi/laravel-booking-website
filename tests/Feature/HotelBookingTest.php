@@ -102,6 +102,21 @@ class HotelBookingTest extends TestCase
         $this->assertSame(HotelBooking::CANCELLED, $booking->fresh()->status);
     }
 
+    public function test_checkout_never_goes_below_the_price_shown_on_the_hotel_page(): void
+    {
+        // Prebook returns the raw rate, which can be lower than the public selling price.
+        Http::fake([
+            '*/rates/prebook' => Http::response(['data' => ['prebookId' => 'PRE-1', 'price' => 434783, 'currency' => 'IDR', 'priceDifferencePercent' => 2]]),
+            '*/rates/book' => Http::response(['data' => ['bookingId' => 'BK-1', 'status' => 'CONFIRMED']]),
+        ]);
+
+        $this->actingAs($this->guest)->post('/hotel-checkout', ['offer' => $this->offerKey()])
+            ->assertOk()->assertSee('Rp 500.000')->assertDontSee('Rp 434.783')->assertDontSee('Harga berubah');
+
+        $this->post('/hotel-book', $this->details());
+        $this->assertSame(500000.0, HotelBooking::sole()->price);
+    }
+
     public function test_invalid_guest_details_book_nothing(): void
     {
         $this->fake();
