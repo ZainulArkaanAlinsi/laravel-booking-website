@@ -40,7 +40,7 @@
         @if ($bookings->isEmpty())
             <div class="card-flat"><p class="muted mb-0">Belum ada pesanan.</p></div>
         @else
-            <div class="table-card">
+            <div class="table-card table-card--stack">
                 <table class="table align-middle">
                     <thead>
                         <tr><th>Tamu</th><th>Hotel</th><th>Tanggal</th><th class="text-end">Total</th><th>Status</th><th></th></tr>
@@ -48,11 +48,11 @@
                     <tbody>
                         @foreach ($bookings as $b)
                             <tr>
-                                <td><span class="initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($b->guest_name, 0, 1)) }}</span>{{ $b->guest_name }}</td>
-                                <td>{{ \Illuminate\Support\Str::limit($b->hotel_name, 40) }}</td>
-                                <td>{{ $b->check_in->format('d/m') }} – {{ $b->check_out->format('d/m/Y') }}</td>
-                                <td class="text-end">Rp {{ number_format($b->price, 0, ',', '.') }}</td>
-                                <td><span class="status status--{{ $b->status }}">{{ \App\Models\HotelBooking::LABELS[$b->status] ?? $b->status }}</span></td>
+                                <td data-label="Tamu"><span class="initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($b->guest_name, 0, 1)) }}</span>{{ $b->guest_name }}</td>
+                                <td data-label="Hotel">{{ \Illuminate\Support\Str::limit($b->hotel_name, 40) }}</td>
+                                <td data-label="Tanggal">{{ $b->check_in->format('d/m') }} – {{ $b->check_out->format('d/m/Y') }}</td>
+                                <td class="text-end" data-label="Total">Rp {{ number_format($b->price, 0, ',', '.') }}</td>
+                                <td data-label="Status"><span class="status status--{{ $b->status }}">{{ \App\Models\HotelBooking::LABELS[$b->status] ?? $b->status }}</span></td>
                                 <td><a href="/hotel-bookings/{{ $b->id }}">Lihat</a></td>
                             </tr>
                         @endforeach

@@ -38,7 +38,7 @@
             </nav>
             <div class="d-flex align-items-center gap-2">
                 @if ($user?->is_admin)
-                    <a class="btn btn-line btn-sm" href="/dashboard">Dashboard</a>
+                    <a class="btn btn-line btn-sm" href="/dashboard" aria-label="Dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Dashboard</span></a>
                 @endif
                 @if ($user)
                     <form action="/logout" method="POST">

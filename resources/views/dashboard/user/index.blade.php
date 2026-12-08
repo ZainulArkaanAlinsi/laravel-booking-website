@@ -15,15 +15,15 @@
     </div>
 
     <div class="wrap block">
-        <div class="table-card">
+        <div class="table-card table-card--stack">
             <table class="table align-middle">
                 <thead><tr><th>Nama</th><th>Username</th><th>Email</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td><span class="initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->Customer->name ?? $user->username, 0, 1)) }}</span>{{ $user->Customer->name ?? '-' }}</td>
-                            <td>{{ $user->username }}</td>
-                            <td>{{ $user->email ?? '-' }}</td>
+                            <td data-label="Nama"><span class="initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->Customer->name ?? $user->username, 0, 1)) }}</span>{{ $user->Customer->name ?? '-' }}</td>
+                            <td data-label="Username">{{ $user->username }}</td>
+                            <td data-label="Email">{{ $user->email ?? '-' }}</td>
                             <td class="text-end">
                                 <a class="btn btn-line btn-sm" href="/dashboard/user/{{ $user->username }}/edit">Ubah</a>
                                 <form action="/dashboard/user/{{ $user->id }}/delete" method="POST" class="d-inline"

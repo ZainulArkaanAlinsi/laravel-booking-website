@@ -81,14 +81,22 @@ body:has(.modal.show) .tabbar { display: none; }
 .group { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .row-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.55rem 0.9rem; min-height: 3.35rem; }
 .row-field + .row-field { border-top: 1px solid var(--line); }
-.row-field > label, .row-field > span:first-child { margin: 0; font-weight: 600; font-size: 0.925rem; flex: 0 0 7.5rem; }
-.row-field > .form-control { flex: 1 1 10rem; min-width: 0; border: 0; background: transparent; text-align: right; }
+.row-field > label, .row-field > span:first-child { margin: 0; font-weight: 600; font-size: 0.925rem; flex: 0 0 clamp(5.75rem, 30%, 7.5rem); }
+.row-field > .form-control { flex: 1 1 7rem; min-width: 0; border: 0; background: transparent; text-align: right; }
 .row-field > .form-control:focus { background: var(--paper); box-shadow: none; }
 .row-field > .invalid-feedback { flex-basis: 100%; display: block; text-align: right; }
 .row-field > .stepper { margin-left: auto; }
 
 .search { display: grid; gap: 0.75rem; }
 .search .btn { padding-block: 0.9rem; }
+/* Tablets: two fields per row instead of one long stretched list */
+@media (min-width: 600px) and (max-width: 899.98px) {
+    .search .group { display: grid; grid-template-columns: 1fr 1fr; }
+    .search .row-field { border-top: 1px solid var(--line); margin-top: -1px; }
+    .search .row-field:nth-child(even) { border-left: 1px solid var(--line); }
+    .search .row-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 @media (min-width: 900px) {
     .search { grid-template-columns: 1fr auto; align-items: stretch; }
     .search .group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
@@ -329,6 +337,19 @@ legend.subtitle { font-weight: 800; }
 .table-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
 .table-card table { margin: 0; --bs-table-bg: transparent; font-size: 0.875rem; white-space: nowrap; }
 
+/* Phones: admin tables become stacked cards, no sideways scrolling */
+@media (max-width: 575.98px) {
+    .table-card--stack { background: none; border: 0; overflow: visible; }
+    .table-card--stack thead { display: none; }
+    .table-card--stack table, .table-card--stack tbody, .table-card--stack tr, .table-card--stack td { display: block; width: 100%; }
+    .table-card--stack table { white-space: normal; }
+    .table-card--stack tr { margin-bottom: 0.75rem; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+    .table-card--stack td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.35rem 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+    .table-card--stack td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; text-align: left; }
+    .table-card--stack td[data-label="Tamu"] .initial, .table-card--stack td[data-label="Nama"] .initial { display: none; }
+    .table-card--stack td:last-child { justify-content: flex-end; }
+}
+
 /* Bottom sheet on phones */
 @media (max-width: 575.98px) {
     .modal-dialog { align-items: flex-end; margin: 0; min-height: 100%; }
@@ -348,3 +369,5 @@ legend.subtitle { font-weight: 800; }
     .top, .tabbar, .foot, .no-print { display: none !important; }
     body { background: #fff; }
 }
+
+@media (max-width: 575.98px) { .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } }
