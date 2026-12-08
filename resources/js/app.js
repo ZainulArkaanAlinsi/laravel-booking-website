@@ -100,7 +100,7 @@ document.querySelectorAll('.booking-bar').forEach((form) => {
 });
 
 // Guest count as a stepper, like iOS. The number input stays the source of truth.
-document.querySelectorAll('.booking-bar input[name="count"]').forEach((input) => {
+document.querySelectorAll('.booking-bar input[type="number"]').forEach((input) => {
     const box = document.createElement('div');
     box.className = 'stepper';
     input.before(box);

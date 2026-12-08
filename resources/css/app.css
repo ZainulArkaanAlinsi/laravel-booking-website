@@ -1093,3 +1093,7 @@ fieldset.ios-row > .form-label + * { margin-left: auto; }
 
 /* Beats the header rules that set capitals. */
 .site-header .navbar-nav .nav-link { text-transform: none; letter-spacing: -0.005em; font-size: 0.95rem; }
+
+/* Hotel photo strip: plain photos, no caption shade. */
+ul.rail span.poster::after { content: none; }
+ul.rail span.poster { display: block; aspect-ratio: 4 / 3; }

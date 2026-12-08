@@ -71,3 +71,13 @@ The feature tests force an in-memory SQLite database, so they need the `pdo_sqli
 - `npm run build`
 - Serve over HTTPS
 - Remove or change the seeded accounts
+
+## Hotel marketplace (stage 1, search only)
+
+`/hotels` searches real hotel inventory in Indonesia through [LiteAPI](https://docs.nuitee.com). Booking and payment are not built yet.
+
+1. Create an account and copy a **sandbox** key.
+2. Add `LITEAPI_KEY=your-key` to `.env`. Never commit it or put it in front-end code.
+3. Open `/hotels`.
+
+Without a key the page says the search is not active. Provider rules the code follows: no public price below `suggestedSellingPrice`, and `package` rates are hidden.

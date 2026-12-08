@@ -1,6 +1,7 @@
 @php
     $menu = [
         ['url' => '/', 'label' => 'Beranda', 'active' => Request::is('/')],
+        ['url' => '/hotels', 'label' => 'Hotel', 'active' => Request::is('hotels*')],
         ['url' => '/rooms', 'label' => 'Kamar', 'active' => Request::is('rooms*')],
         ['url' => '/facilities', 'label' => 'Fasilitas', 'active' => Request::is('facilities*')],
         ['url' => '/about', 'label' => 'Tentang', 'active' => Request::is('about*')],

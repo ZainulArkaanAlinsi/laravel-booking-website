@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/**
+ * Read-only LiteAPI client: cities, hotel content and rates for Indonesia.
+ */
+class LiteApi
+{
+    private const COUNTRY = 'ID';
+
+    public function configured(): bool
+    {
+        return filled(config('services.liteapi.key'));
+    }
+
+    /** @return array<int, string> */
+    public function cities(): array
+    {
+        return Cache::remember('liteapi.cities', now()->addDay(), function () {
+            $cities = array_column($this->get('/data/cities', ['countryCode' => self::COUNTRY]), 'city');
+            sort($cities);
+
+            return $cities;
+        });
+    }
+
+    /**
+     * Hotels of one city that have at least one bookable rate, cheapest first.
+     */
+    public function search(string $city, string $checkin, string $checkout, int $adults): array
+    {
+        $body = $this->rates([
+            'countryCode' => self::COUNTRY,
+            'cityName' => $city,
+            'includeHotelData' => true,
+            'maxRatesPerHotel' => 1,
+            'limit' => 40,
+        ], $checkin, $checkout, $adults);
+
+        $hotels = collect($body['hotels'] ?? [])->keyBy('id');
+
+        return collect($body['data'] ?? [])
+            ->map(function (array $result) use ($hotels) {
+                $offers = $this->offers($result);
+                $hotel = $hotels->get($result['hotelId'] ?? null);
+
+                return $offers && $hotel ? $hotel + ['offer' => $offers[0]] : null;
+            })
+            ->filter()
+            ->sortBy('offer.price')
+            ->values()
+            ->all();
+    }
+
+    public function hotel(string $id): array
+    {
+        return $this->get('/data/hotel', ['hotelId' => $id]);
+    }
+
+    public function hotelOffers(string $id, string $checkin, string $checkout, int $adults): array
+    {
+        $body = $this->rates(['hotelIds' => [$id], 'maxRatesPerHotel' => 12], $checkin, $checkout, $adults);
+
+        return $this->offers($body['data'][0] ?? []);
+    }
+
+    private function rates(array $where, string $checkin, string $checkout, int $adults): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->post('/hotels/rates', $where + [
+            'checkin' => $checkin,
+            'checkout' => $checkout,
+            'currency' => config('services.liteapi.currency'),
+            'guestNationality' => self::COUNTRY,
+            'occupancies' => [['adults' => $adults]],
+            'timeout' => 10,
+        ]));
+    }
+
+    /**
+     * Flatten one hotel result into offers, cheapest first.
+     *
+     * Provider terms: no public price below suggestedSellingPrice, and no
+     * stand-alone display of "package" rates.
+     */
+    private function offers(array $result): array
+    {
+        $offers = [];
+
+        foreach ($result['roomTypes'] ?? [] as $roomType) {
+            $floor = (float) ($roomType['suggestedSellingPrice']['amount'] ?? 0);
+
+            foreach ($roomType['rates'] ?? [] as $rate) {
+                $total = $rate['retailRate']['total'][0]['amount'] ?? null;
+
+                if ($total === null || ($rate['rateType'] ?? $roomType['rateType'] ?? null) === 'package') {
+                    continue;
+                }
+
+                $offers[] = [
+                    'name' => $rate['name'] ?? 'Kamar',
+                    'board' => $rate['boardName'] ?? null,
+                    'price' => max((float) $total, $floor),
+                    'currency' => $rate['retailRate']['total'][0]['currency'] ?? config('services.liteapi.currency'),
+                    'refundable' => ($rate['cancellationPolicies']['refundableTag'] ?? null) === 'RFN',
+                    // Charges the guest still pays on top, usually at the property.
+                    'extras' => collect($rate['retailRate']['taxesAndFees'] ?? [])
+                        ->where('included', false)
+                        ->sum('amount'),
+                ];
+            }
+        }
+
+        usort($offers, fn (array $a, array $b) => $a['price'] <=> $b['price']);
+
+        return $offers;
+    }
+
+    private function get(string $path, array $query): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->get($path, $query))['data'] ?? [];
+    }
+
+    private function send(callable $call): array
+    {
+        if (! $this->configured()) {
+            throw new RuntimeException('LITEAPI_KEY is not set.');
+        }
+
+        $http = Http::baseUrl(config('services.liteapi.url'))
+            ->withHeaders(['X-API-Key' => config('services.liteapi.key')])
+            ->acceptJson()
+            ->connectTimeout(5)
+            ->timeout(20);
+
+        try {
+            return $call($http)->throw()->json() ?? [];
+        } catch (ConnectionException | RequestException $e) {
+            throw new RuntimeException('Hotel provider request failed.', 0, $e);
+        }
+    }
+}

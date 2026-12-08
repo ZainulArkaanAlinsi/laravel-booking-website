@@ -31,4 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Hotel inventory and rates: https://docs.nuitee.com. The key stays on the server.
+    'liteapi' => [
+        'key' => env('LITEAPI_KEY'),
+        'url' => env('LITEAPI_URL', 'https://api.liteapi.travel/v3.0'),
+        'currency' => 'IDR',
+    ],
+
 ];

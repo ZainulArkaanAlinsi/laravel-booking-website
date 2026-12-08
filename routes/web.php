@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HotelSearchController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrderController;
@@ -29,6 +30,11 @@ Route::get('/facilities', [IndexController::class, 'facility']);
 Route::get('/contact', [IndexController::class, 'contact']);
 Route::get('/about', [IndexController::class, 'about']);
 Route::get('/pesan', [IndexController::class, 'pesan'])->name('pesan');
+// Hotel marketplace (live provider data). Throttled to keep the search-to-book ratio sane.
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/hotels', [HotelSearchController::class, 'index']);
+    Route::get('/hotels/{id}', [HotelSearchController::class, 'show'])->where('id', '[A-Za-z0-9_-]+');
+});
 // (Hotel) Order index
 Route::get('/invoice/{id}', [OrderController::class, 'invoice']);
 Route::post('/order', [OrderController::class, 'index']);
