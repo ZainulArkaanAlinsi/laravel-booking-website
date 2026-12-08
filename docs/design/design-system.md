@@ -12,9 +12,10 @@ Tokens and styles live in `resources/css/app.css`.
 
 - One typeface: Plus Jakarta Sans (400, 600, 700, 800).
 - One accent: `--accent` (#c2410c). Ink, paper and hairlines carry everything else.
-- Flat surfaces with 1px borders. No decorative gradients or stock photography; photos come from hotel data.
+- Home has a drawn hero landscape and illustrated destination tiles (`resources/views/art/scene.blade.php`). No stock photography; photos come from hotel data.
+- Hotel cards are photo-first with the rating on the photo and the price at the bottom. Loading uses skeletons and the animated mark.
 - iOS patterns: translucent header, floating tab bar, grouped list forms, segmented control, bottom sheet on phones, switch.
-- Motion only for feedback (press, tab bar, page transition) and off under `prefers-reduced-motion`.
+- Motion: press feedback, tab bar, page transition, scroll reveal and the hero sun. All off or static under `prefers-reduced-motion`.
 
 ## Honesty rules
 

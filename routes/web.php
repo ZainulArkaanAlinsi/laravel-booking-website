@@ -12,6 +12,7 @@ Route::view('/about', 'about');
 
 Route::middleware('throttle:30,1')->group(function () {
     Route::get('/hotels', [HotelSearchController::class, 'index']);
+    Route::get('/picks/{city}', [HotelSearchController::class, 'picks'])->whereIn('city', ['Bandung', 'Yogyakarta', 'Bali']);
     Route::get('/hotels/{id}', [HotelSearchController::class, 'show'])->where('id', '[A-Za-z0-9_-]+');
 });
 

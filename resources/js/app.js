@@ -56,6 +56,65 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
     });
 });
 
+// Cards slide in as they reach the screen.
+const revealer = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealer.unobserve(entry.target);
+    }), { rootMargin: '0px 0px -5% 0px' })
+    : null;
+const reveal = (root) => {
+    if (!revealer) return;
+    document.documentElement.classList.add('reveal-ready');
+    root.querySelectorAll('.reveal').forEach((element) => revealer.observe(element));
+};
+reveal(document);
+
+// Home rail: real hotels, fetched after the page is shown.
+const picks = document.querySelector('#picks');
+if (picks) {
+    const tabs = document.querySelectorAll('[data-picks]');
+    const placeholder = picks.innerHTML;
+    let latest;
+
+    const load = async (tab) => {
+        latest = tab;
+        tabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
+        picks.innerHTML = placeholder;
+        let html = '<p class="muted">Pilihan hotel belum bisa dimuat.</p>';
+        try {
+            const response = await fetch(tab.dataset.picks);
+            if (response.ok) html = await response.text();
+        } catch {
+            // keep the fallback message
+        }
+        if (latest !== tab) return;
+        // Same-origin HTML rendered and escaped by Blade.
+        picks.innerHTML = html;
+        picks.scrollLeft = 0;
+        reveal(picks);
+    };
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => load(tab)));
+    load(tabs[0]);
+}
+
+const viewer = document.querySelector('#viewer-photo');
+document.querySelectorAll('[data-photo]').forEach((button) => {
+    button.addEventListener('click', () => {
+        viewer.src = button.dataset.photo;
+        viewer.alt = button.querySelector('img').alt;
+    });
+});
+
+// Searching takes a few seconds: show the animated logo meanwhile.
+const loading = document.querySelector('#loading');
+document.querySelectorAll('form.search').forEach((form) => {
+    form.addEventListener('submit', () => { loading.hidden = false; });
+});
+window.addEventListener('pageshow', () => { if (loading) loading.hidden = true; });
+
 // Slow provider calls: say so and block a second click.
 document.querySelectorAll('form[data-loading]').forEach((form) => {
     const button = form.querySelector('[type="submit"]');

@@ -137,6 +137,19 @@ class HotelSearchTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_home_picks_show_well_reviewed_hotels_only(): void
+    {
+        $data = $hotels = [];
+        foreach ([['a', 9.1, 80], ['b', 9.9, 2], ['c', 8.0, 40]] as [$id, $rating, $reviews]) {
+            $data[] = ['hotelId' => $id, 'roomTypes' => [['rates' => [$this->rate(400000)]]]];
+            $hotels[] = ['id' => $id, 'name' => "Pilihan $id.", 'rating' => $rating, 'review_count' => $reviews, 'main_photo' => 'https://example.com/a.jpg'];
+        }
+        Http::fake(['*/hotels/rates' => Http::response(compact('data', 'hotels'))]);
+
+        $this->get('/picks/Bandung')->assertOk()->assertSeeInOrder(['Pilihan a.', 'Pilihan c.'])->assertDontSee('Pilihan b.');
+        $this->get('/picks/Atlantis')->assertNotFound();
+    }
+
     public function test_islands_and_nicknames_are_understood(): void
     {
         $this->fakeProvider([['rates' => [$this->rate(500000)]]]);

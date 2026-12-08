@@ -39,6 +39,30 @@ class HotelSearchController extends Controller
         ]);
     }
 
+    /** Home page rail, loaded after the page so a slow provider never blocks it. */
+    public function picks(LiteApi $api, string $city)
+    {
+        abort_unless($api->configured(), 404);
+
+        $stayQuery = ['from' => today()->addDays(7)->toDateString(), 'to' => today()->addDays(8)->toDateString(), 'adults' => 2];
+
+        try {
+            $hotels = $api->search($city, $stayQuery['from'], $stayQuery['to'], 2);
+        } catch (RuntimeException $e) {
+            report($e);
+            $hotels = [];
+        }
+
+        // Best rated among hotels with a photo and enough reviews to mean something.
+        $hotels = collect($hotels)
+            ->filter(fn ($h) => ! empty($h['main_photo']) && ($h['review_count'] ?? 0) >= 20)
+            ->sortByDesc(fn ($h) => $h['rating'] ?? 0)
+            ->take(8)
+            ->values();
+
+        return view('hotels.picks', compact('hotels', 'stayQuery', 'city'));
+    }
+
     public function index(Request $request, LiteApi $api)
     {
         $search = $this->search($request, ['city' => ['required', 'string', 'max:80']]);

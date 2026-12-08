@@ -33,29 +33,7 @@
             @endif
             <div class="results">
                 @foreach ($hotels as $hotel)
-                    <a class="hotel" href="/hotels/{{ $hotel['id'] }}?{{ http_build_query(Arr::only($search, ['from', 'to', 'adults'])) }}">
-                        @if (! empty($hotel['main_photo']))
-                            <img src="{{ $hotel['main_photo'] }}" alt="" loading="lazy">
-                        @else
-                            <span class="noimg"></span>
-                        @endif
-                        <span class="hotel__body">
-                            <span class="meta">
-                                @if (! empty($hotel['stars']))
-                                    <span class="stars" aria-label="Bintang {{ (int) $hotel['stars'] }}">{{ str_repeat('★', min(5, (int) $hotel['stars'])) }}</span>
-                                @endif
-                                @if (! empty($hotel['rating']))
-                                    <span class="score">{{ $hotel['rating'] }}</span>
-                                    @if (! empty($hotel['review_count']))
-                                        <span>{{ number_format($hotel['review_count'], 0, ',', '.') }} ulasan</span>
-                                    @endif
-                                @endif
-                            </span>
-                            <h2>{{ $hotel['name'] }}</h2>
-                            <p class="hotel__address">{{ $hotel['address'] ?? '' }}</p>
-                            <p class="price">Rp {{ number_format($hotel['offer']['price'], 0, ',', '.') }}</p>
-                        </span>
-                    </a>
+                    @include('hotels.card', ['hotel' => $hotel, 'stayQuery' => Arr::only($search, ['from', 'to', 'adults'])])
                 @endforeach
             </div>
             <div class="d-flex justify-content-center mt-4">{{ $hotels->links('pagination::bootstrap-5') }}</div>

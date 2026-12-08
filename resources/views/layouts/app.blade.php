@@ -70,6 +70,15 @@
         </div>
     </footer>
 
+    <div class="loading" id="loading" role="status" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#c2410c"/>
+            <path fill="#fff" d="M8.5 25.5v-10a7.5 7.5 0 0 1 15 0v10z"/>
+            <path fill="#161513" d="M13 25.5V14.8l7.2 2.2v8.5z"/>
+        </svg>
+        <span>Mencari kamar terbaik…</span>
+    </div>
+
     <nav class="tabbar" aria-label="Navigasi cepat">
         @foreach ($tabs as [$url, $label, $icon, $active])
             <a href="{{ $url }}" @if ($active) aria-current="page" @endif>

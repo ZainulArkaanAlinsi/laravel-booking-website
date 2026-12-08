@@ -10,6 +10,19 @@
     $lat = $hotel['location']['latitude'] ?? null;
     $lng = $hotel['location']['longitude'] ?? null;
     $facilities = array_filter($hotel['hotelFacilities'] ?? [], 'is_string');
+    $icon = function (string $name): string {
+        foreach (['wifi' => 'wifi', 'parking' => 'p-circle', 'pool' => 'water', 'restaurant' => 'cup-hot', 'breakfast' => 'egg-fried',
+            'air con' => 'snow', 'smok' => 'slash-circle', 'front desk' => 'clock', 'safe' => 'shield-lock', 'terrace' => 'tree',
+            'garden' => 'tree', 'family' => 'people', 'airport' => 'airplane', 'laundry' => 'basket', 'gym' => 'heart-pulse',
+            'fitness' => 'heart-pulse', 'spa' => 'flower1', 'car' => 'car-front', 'tv' => 'tv', 'kitchen' => 'egg'] as $word => $found) {
+            if (str_contains(strtolower($name), $word)) {
+                return $found;
+            }
+        }
+
+        return 'check2-circle';
+    };
+    $cheapest = $offers[0] ?? null;
 @endphp
 
 @section('content')
@@ -32,15 +45,27 @@
     @if (! empty($hotel['hotelImages']))
         <ul class="photos" aria-label="Foto hotel">
             @foreach (array_slice($hotel['hotelImages'], 0, 10) as $image)
-                <li><img src="{{ $image['url'] }}" alt="{{ $image['caption'] ?? '' }}" loading="lazy"></li>
+                <li>
+                    <button type="button" data-photo="{{ $image['url'] }}" data-bs-toggle="modal" data-bs-target="#viewer" aria-label="Perbesar foto {{ $loop->iteration }}">
+                        <img src="{{ $image['url'] }}" alt="{{ $image['caption'] ?? '' }}" loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}">
+                    </button>
+                </li>
             @endforeach
         </ul>
+        <div class="modal fade viewer" id="viewer" tabindex="-1" aria-label="Foto hotel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <div class="modal-content">
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <img id="viewer-photo" alt="">
+                </div>
+            </div>
+        </div>
     @endif
 
     <div class="wrap block">
         @include('hotels.form', ['action' => '/hotels/' . $id, 'button' => 'Cek harga', 'cities' => null])
 
-        <div class="mt-4">
+        <div class="mt-4" id="kamar">
             @if ($failed)
                 <div class="alert alert-danger" role="alert">Data hotel sedang tidak bisa diambil. Coba lagi sebentar.</div>
             @elseif ($search && ! $offers)
@@ -98,9 +123,9 @@
 
         @if ($facilities)
             <h2 class="subtitle mt-4">Fasilitas</h2>
-            <ul class="chips">
-                @foreach (array_slice($facilities, 0, 24) as $facility)
-                    <li>{{ $facility }}</li>
+            <ul class="amenities">
+                @foreach (array_slice($facilities, 0, 18) as $facility)
+                    <li><i class="bi bi-{{ $icon($facility) }}" aria-hidden="true"></i>{{ $facility }}</li>
                 @endforeach
             </ul>
         @endif
@@ -122,4 +147,11 @@
             <p class="small"><a href="https://www.google.com/maps/search/?api=1&amp;query={{ (float) $lat }},{{ (float) $lng }}" target="_blank" rel="noopener">Petunjuk arah di Google Maps</a></p>
         @endif
     </div>
+
+    @if ($cheapest)
+        <div class="buybar">
+            <span><small>Mulai dari</small><strong>Rp {{ number_format($cheapest['price'], 0, ',', '.') }}</strong></span>
+            <a class="btn btn-primary" href="#kamar">Pilih kamar</a>
+        </div>
+    @endif
 @endsection
