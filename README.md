@@ -1,6 +1,6 @@
 # Booking Aja
 
-A portfolio concept of a hotel booking app for Indonesia, built with Laravel 11, Blade, Bootstrap 5 and Vite.
+A portfolio concept of a hotel booking app for Indonesia, built with Laravel 12, Blade, Bootstrap 5 and Vite.
 
 **What is real and what is simulated**
 
