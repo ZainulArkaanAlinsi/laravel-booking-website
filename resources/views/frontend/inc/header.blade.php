@@ -60,7 +60,7 @@
                     @endauth
 
                     <li class="nav-item">
-                        <a class="btn btn-sm btn-line-light" href="/rooms">Pesan kamar</a>
+                        <a class="btn btn-sm btn-line-light" href="{{ filled(config('services.liteapi.key')) ? '/hotels' : '/rooms' }}">{{ filled(config('services.liteapi.key')) ? 'Cari hotel' : 'Pesan kamar' }}</a>
                     </li>
                 </ul>
             </div>

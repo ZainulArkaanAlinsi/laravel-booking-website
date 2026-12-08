@@ -83,4 +83,4 @@ The feature tests force an in-memory SQLite database, so they need the `pdo_sqli
 
 Server setup: [docs/deploy.md](docs/deploy.md).
 
-Without a key the page says the search is not active. Provider rules the code follows: no public price below `suggestedSellingPrice`, and `package` rates are hidden.
+With a key set, `/` becomes the marketplace front page; without one it stays the single-hotel landing page and `/hotels` says the search is not active. Provider rules the code follows: no public price below `suggestedSellingPrice`, and `package` rates are hidden.

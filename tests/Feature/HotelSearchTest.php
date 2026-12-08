@@ -107,6 +107,36 @@ class HotelSearchTest extends TestCase
         Http::assertSentCount(2); // cities once, rates once
     }
 
+    public function test_results_can_be_filtered_and_sorted(): void
+    {
+        $data = $hotels = [];
+        foreach ([['murah', 100000, 2, 9.5], ['sedang', 500000, 4, 7.0], ['mewah', 900000, 5, 8.0]] as [$id, $price, $stars, $rating]) {
+            $data[] = ['hotelId' => $id, 'roomTypes' => [['rates' => [$this->rate($price)]]]];
+            $hotels[] = ['id' => $id, 'name' => "Inap $id", 'stars' => $stars, 'rating' => $rating];
+        }
+        Http::fake([
+            '*/data/cities*' => Http::response(['data' => [['city' => 'Bandung']]]),
+            '*/hotels/rates' => Http::response(compact('data', 'hotels')),
+        ]);
+        $url = '/hotels?' . $this->query();
+
+        $this->get($url . '&stars=4&max_price=600000')->assertSee('Inap sedang')->assertDontSee('Inap murah')->assertDontSee('Inap mewah');
+        $this->get($url . '&q=MEWAH')->assertSee('Inap mewah')->assertDontSee('Inap sedang');
+        $this->get($url . '&sort=price_desc')->assertSeeInOrder(['Inap mewah', 'Inap sedang', 'Inap murah']);
+        $this->get($url . '&sort=rating')->assertSeeInOrder(['Inap murah', 'Inap mewah', 'Inap sedang']);
+        $this->get($url . '&q=tidakada')->assertSee('Tidak ada yang cocok dengan saringan');
+        $this->get($url . '&sort=acak')->assertSessionHasErrors('sort');
+    }
+
+    public function test_front_page_is_the_marketplace_when_a_key_is_set(): void
+    {
+        Http::fake(['*/data/cities*' => Http::response(['data' => [['city' => 'Bandung']]])]);
+
+        $this->get('/')->assertOk()->assertSee('Mau menginap')->assertSee('Tujuan populer');
+
+        Http::assertSentCount(1);
+    }
+
     public function test_detail_shows_offers_and_extra_fees_without_provider_markup(): void
     {
         $this->fakeProvider([['rates' => [$this->rate(500000)]]]);

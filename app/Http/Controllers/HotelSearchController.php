@@ -11,9 +11,37 @@ class HotelSearchController extends Controller
 {
     private const PER_PAGE = 20;
 
+    private const POPULAR = ['Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Kuta', 'Ubud', 'Bogor', 'Malang', 'Semarang', 'Medan', 'Makassar', 'Labuan Bajo'];
+
+    /** Marketplace front page. Without a provider key the single-hotel landing page stays. */
+    public function home(LiteApi $api)
+    {
+        if (! $api->configured()) {
+            return app()->call([app(IndexController::class), 'index']);
+        }
+
+        try {
+            $cities = $api->cities();
+        } catch (RuntimeException $e) {
+            report($e);
+            $cities = [];
+        }
+
+        return view('hotels.home', compact('cities') + [
+            'popular' => self::POPULAR,
+            'stay' => ['from' => today()->addDays(14)->toDateString(), 'to' => today()->addDays(15)->toDateString(), 'adults' => 2],
+        ]);
+    }
+
     public function index(Request $request, LiteApi $api)
     {
         $search = $this->search($request, ['city' => ['required', 'string', 'max:80']]);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:80'],
+            'stars' => ['nullable', 'integer', 'between:2,5'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'sort' => ['nullable', 'in:price,price_desc,rating'],
+        ]);
         $cities = $hotels = [];
         $failed = false;
 
@@ -30,16 +58,18 @@ class HotelSearchController extends Controller
             }
         }
 
+        $available = count($hotels);
+        $hotels = $this->filter($hotels, $filters);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $hotels = new LengthAwarePaginator(
             array_slice($hotels, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
             count($hotels),
             self::PER_PAGE,
             $page,
-            ['path' => $request->url(), 'query' => $request->only('city', 'from', 'to', 'adults')],
+            ['path' => $request->url(), 'query' => $request->except('page')],
         );
 
-        return view('hotels.index', compact('search', 'cities', 'hotels', 'failed') + [
+        return view('hotels.index', compact('search', 'cities', 'hotels', 'failed', 'filters', 'available') + [
             'configured' => $api->configured(),
         ]);
     }
@@ -67,6 +97,23 @@ class HotelSearchController extends Controller
         abort_if(! $failed && empty($hotel['name']), 404);
 
         return view('hotels.show', compact('hotel', 'offers', 'search', 'failed', 'id'));
+    }
+
+    private function filter(array $hotels, array $filters): array
+    {
+        $name = trim($filters['q'] ?? '');
+
+        return collect($hotels)
+            ->when($name !== '', fn ($list) => $list->filter(fn ($h) => mb_stripos($h['name'] ?? '', $name) !== false))
+            ->when($filters['stars'] ?? null, fn ($list, $stars) => $list->filter(fn ($h) => ($h['stars'] ?? 0) >= $stars))
+            ->when($filters['max_price'] ?? null, fn ($list, $max) => $list->filter(fn ($h) => $h['offer']['price'] <= $max))
+            ->pipe(fn ($list) => match ($filters['sort'] ?? 'price') {
+                'price_desc' => $list->sortByDesc('offer.price'),
+                'rating' => $list->sortByDesc(fn ($h) => $h['rating'] ?? 0),
+                default => $list->sortBy('offer.price'),
+            })
+            ->values()
+            ->all();
     }
 
     /** Validated search values, or null when the visitor has not searched yet. */

@@ -44,7 +44,7 @@ class LiteApi
     public function search(string $city, string $checkin, string $checkout, int $adults): array
     {
         // A short cache lets visitors page through results without a new provider call.
-        $key = 'liteapi.search.' . md5(implode('|', [mb_strtolower($city), $checkin, $checkout, $adults]));
+        $key = 'liteapi.search.v2.' . md5(implode('|', [mb_strtolower($city), $checkin, $checkout, $adults]));
 
         return Cache::remember($key, now()->addMinutes(5), fn () => $this->fetch($city, $checkin, $checkout, $adults));
     }
@@ -71,7 +71,7 @@ class LiteApi
                 }
 
                 // Keep only what the list shows, so the cached result stays small.
-                return Arr::only($hotel, ['id', 'name', 'address', 'main_photo', 'rating']) + ['offer' => $offers[0]];
+                return Arr::only($hotel, ['id', 'name', 'address', 'main_photo', 'rating', 'stars', 'review_count']) + ['offer' => $offers[0]];
             })
             ->filter()
             ->sortBy('offer.price')

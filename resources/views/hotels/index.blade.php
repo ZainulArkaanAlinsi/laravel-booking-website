@@ -19,13 +19,20 @@
             </div>
         @elseif ($failed)
             <div class="alert alert-danger" role="alert">Data hotel sedang tidak bisa diambil. Coba lagi sebentar.</div>
-        @elseif ($search && ! $hotels->total())
+        @elseif ($search && ! $available)
             <div class="panel">
                 <h2 class="h-card">Tidak ada kamar tersedia</h2>
                 <p class="lead-muted mb-0">Coba kota atau tanggal lain.</p>
             </div>
         @elseif ($search)
+            @include('hotels.filters')
             <p class="lead-muted" role="status">{{ $hotels->total() }} hotel di {{ $search['city'] }}, harga total untuk tanggal yang dipilih.</p>
+            @if (! $hotels->total())
+                <div class="panel">
+                    <h2 class="h-card">Tidak ada yang cocok dengan saringan</h2>
+                    <p class="lead-muted mb-0">Longgarkan harga, bintang, atau nama hotel.</p>
+                </div>
+            @endif
             <div class="result-list">
                 @foreach ($hotels as $hotel)
                     <article class="room-tile">
@@ -35,9 +42,17 @@
                             @endif
                         </div>
                         <div class="room-tile__body">
-                            @if (! empty($hotel['rating']))
-                                <p class="eyebrow mb-0"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ $hotel['rating'] }}</p>
-                            @endif
+                            <p class="hotel-meta">
+                                @if (! empty($hotel['stars']))
+                                    <span class="hotel-meta__stars" aria-label="Bintang {{ (int) $hotel['stars'] }}">{{ str_repeat('★', min(5, (int) $hotel['stars'])) }}</span>
+                                @endif
+                                @if (! empty($hotel['rating']))
+                                    <span class="hotel-meta__score">{{ $hotel['rating'] }}</span>
+                                    @if (! empty($hotel['review_count']))
+                                        <span>{{ number_format($hotel['review_count'], 0, ',', '.') }} ulasan</span>
+                                    @endif
+                                @endif
+                            </p>
                             <h2 class="h-card mb-0">{{ $hotel['name'] }}</h2>
                             <p class="lead-muted small mb-0">{{ $hotel['address'] ?? '' }}</p>
                             <p class="price">Rp {{ number_format($hotel['offer']['price'], 0, ',', '.') }}</p>

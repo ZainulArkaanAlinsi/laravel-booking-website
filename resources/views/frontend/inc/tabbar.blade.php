@@ -2,7 +2,9 @@
     $account = Auth::check() ? '/myaccount' : '/login';
     $tabs = [
         ['/', 'Beranda', 'house', Request::is('/')],
-        ['/rooms', 'Kamar', 'door-open', Request::is('rooms*', 'order*')],
+        filled(config('services.liteapi.key'))
+            ? ['/hotels', 'Hotel', 'building', Request::is('hotels*')]
+            : ['/rooms', 'Kamar', 'door-open', Request::is('rooms*', 'order*')],
         [Auth::check() ? '/history' : '/login', 'Pesanan', 'bag', Request::is('history*', 'bayar*', 'invoice*')],
         [$account, Auth::check() ? 'Akun' : 'Masuk', 'person', Request::is('myaccount*')],
     ];

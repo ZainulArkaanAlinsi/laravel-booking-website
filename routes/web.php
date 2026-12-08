@@ -23,7 +23,7 @@ Route::get('/myaccount', [UserController::class, 'profile']);
 Route::get('/history', [UserController::class, 'history']);
 Route::post('/history/{id}/cancel', [OrderController::class, 'cancel']);
 // (Hotel) Index route
-Route::get('/', [IndexController::class, 'index'])->name('index');
+Route::get('/', [HotelSearchController::class, 'home'])->name('index');
 Route::get('/rooms', [IndexController::class, 'room']);
 Route::post('/rooms', [IndexController::class, 'roompost']);
 Route::get('/facilities', [IndexController::class, 'facility']);

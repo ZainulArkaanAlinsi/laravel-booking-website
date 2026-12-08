@@ -13,11 +13,11 @@
     @endisset
     <div>
         <label class="form-label" for="from">Check-in</label>
-        <input type="date" name="from" id="from" class="form-control" required value="{{ request('from') }}">
+        <input type="date" name="from" id="from" class="form-control" required value="{{ request('from', $stay['from'] ?? null) }}">
     </div>
     <div>
         <label class="form-label" for="to">Check-out</label>
-        <input type="date" name="to" id="to" class="form-control" required value="{{ request('to') }}">
+        <input type="date" name="to" id="to" class="form-control" required value="{{ request('to', $stay['to'] ?? null) }}">
     </div>
     <div>
         <label class="form-label" for="adults">Tamu dewasa</label>
