@@ -1,9 +1,12 @@
 {
-    "name": "Booking-Aj",
-    "short_name": "Booking-Aj",
+    "name": "Booking Aja",
+    "short_name": "Booking Aja",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#f6f1e7",
-    "theme_color": "#0d1b14",
-    "icons": [{ "src": "/img/logo2.png", "sizes": "736x736", "type": "image/png" }]
+    "background_color": "#f5f4f1",
+    "theme_color": "#f5f4f1",
+    "icons": [
+        { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    ]
 }

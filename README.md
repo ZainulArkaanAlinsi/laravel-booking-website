@@ -1,48 +1,45 @@
-# Booking-Aj
+# Booking Aja
 
-Hotel room booking application built with Laravel 11, Blade, Bootstrap 5 and Vite.
+A portfolio concept of a hotel booking app for Indonesia, built with Laravel 11, Blade, Bootstrap 5 and Vite.
+
+**What is real and what is simulated**
+
+- Hotel names, addresses, photos, facilities and rates come from [LiteAPI](https://docs.nuitee.com) (Nuitee).
+- With a **sandbox** key, booking and cancelling run against the provider's test environment. No room is actually reserved.
+- Payment is always simulated. No card or account numbers are collected.
+- Booking is switched off for any non-sandbox key, because no real payment exists.
 
 ## Features
 
-- Guests: search free rooms by date, book, upload a payment receipt, view history and invoices.
-- Admins: manage rooms, room types, statuses and users; take walk-in orders; confirm or reject payments; see earnings.
-- Server-side checks for date ranges, double booking, prices, ownership and admin access.
+- Search by city, area or island, with sorting and filters (name, maximum price, stars).
+- Hotel page with photos, rooms, check-in times, facilities, contact details when the provider sends them, and a map.
+- Book, pay (simulated), view a printable voucher, cancel.
+- Admin: all bookings, totals and guest accounts.
 
 ## Requirements
 
 - PHP 8.2 or newer with Composer
 - Node.js and npm
-- MySQL
+- SQLite or MySQL
+- A LiteAPI sandbox key
 
 ## Setup
 
 ```bash
 composer install
 npm install
-cp .env.example .env        # then set the database connection
+cp .env.example .env        # set the database connection and LITEAPI_KEY
 php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 npm run build
+php artisan hotels:check Bandung
 php artisan serve
 ```
 
-The app runs at http://127.0.0.1:8000.
+Never commit the key or put it in front-end code.
 
-The seeders create demo accounts for local development. Change or remove them before the app is reachable by anyone else.
-
-## Booking rules
-
-- The guest pays a 50% down payment for the whole stay; the rest is paid at the hotel.
-- An online booking with no transfer receipt after 24 hours is marked `Expired` and the room is free again. Nothing is deleted.
-
-The expiry runs through the Laravel scheduler. Locally use `php artisan schedule:work`. On a server add one cron entry:
-
-```cron
-* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
-```
-
-The first run also expires older unpaid bookings that are already past the window.
+The seeder creates demo accounts for local development only. Do not seed a server that others can reach.
 
 ## Tests
 
@@ -50,37 +47,26 @@ The first run also expires older unpaid bookings that are already past the windo
 php vendor/bin/phpunit
 ```
 
-The feature tests force an in-memory SQLite database, so they need the `pdo_sqlite` extension and do not touch the development database. Set `APP_KEY` first (`php artisan key:generate`).
+Tests fake every provider call and force an in-memory SQLite database. They need `pdo_sqlite` and an `APP_KEY`.
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `app/Http/Controllers` | Booking, payment, account and admin logic |
+| `app/Services/LiteApi.php` | Provider client: search, rates, prebook, book, cancel |
+| `app/Http/Controllers` | Search, booking, accounts and admin |
 | `app/Http/Middleware/EnsureUserIsAdmin.php` | Guards every `/dashboard` route |
-| `resources/views` | Blade templates for guests, accounts and the dashboard |
-| `resources/css/app.css` | Design tokens and guest styles |
-| `public/db/theme.css` | Dashboard theme on top of SB Admin 2 |
+| `resources/views` | Blade templates |
+| `resources/css/app.css` | Design tokens and styles |
 | `docs/design/design-system.md` | Visual rules |
-| `tests/Feature` | Availability, booking security and access control tests |
+| `docs/deploy.md` | Server setup |
 
-## Deployment checklist
+## Provider rules the code follows
 
-- `APP_ENV=production` and `APP_DEBUG=false`
-- `composer install --no-dev --optimize-autoloader`
-- `npm run build`
-- Serve over HTTPS
-- Remove or change the seeded accounts
+- No public price below `suggestedSellingPrice`.
+- `package` rates are hidden.
+- Charges not included in the rate are shown separately.
 
-## Hotel marketplace
+## Upgrading from the single-hotel version
 
-`/hotels` searches real hotel inventory in Indonesia through [LiteAPI](https://docs.nuitee.com). With a **sandbox** key, logged-in users can also book and cancel as a simulation: no card is collected and nothing is charged. Booking is switched off for any other key until real payment is built. Run `php artisan migrate` to create the `hotel_bookings` table.
-
-1. Create an account and copy a **sandbox** key.
-2. Add `LITEAPI_KEY=your-key` to `.env`. Never commit it or put it in front-end code.
-3. Run `php artisan hotels:check Bandung` to verify the key and see coverage.
-4. Open `/hotels`.
-
-Server setup: [docs/deploy.md](docs/deploy.md).
-
-With a key set, `/` becomes the marketplace front page; without one it stays the single-hotel landing page and `/hotels` says the search is not active. Provider rules the code follows: no public price below `suggestedSellingPrice`, and `package` rates are hidden.
+The old room, order and payment features were removed. Their database tables are left untouched; nothing is dropped.

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
-use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -62,14 +61,14 @@ class AccessControlTest extends TestCase
             }
             // Bound parameters need real records, or binding answers 404 first.
             $uri = '/' . str_replace(
-                ['{room}', '{user}', '{id}'],
-                [Room::value('no'), $this->admin->username, '1'],
+                ['{user}', '{id}'],
+                [$this->admin->username, '1'],
                 $route->uri()
             );
             $assert($this->call($route->methods()[0], $uri), $uri);
             $checked++;
         }
-        $this->assertGreaterThan(30, $checked);
+        $this->assertGreaterThanOrEqual(7, $checked);
     }
 
     public function test_guest_cannot_reach_any_dashboard_route(): void
@@ -91,7 +90,7 @@ class AccessControlTest extends TestCase
     public function test_admin_still_opens_the_dashboard(): void
     {
         $this->actingAs($this->admin)->get('/dashboard')->assertOk();
-        $this->actingAs($this->admin)->get('/dashboard/data/room')->assertOk();
+        $this->actingAs($this->admin)->get('/dashboard/user')->assertOk();
     }
 
     public function test_guest_cannot_change_any_account(): void

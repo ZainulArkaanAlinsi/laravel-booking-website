@@ -3,7 +3,7 @@
     $sort = $filters['sort'] ?? 'price';
     $active = count(array_filter(\Illuminate\Support\Arr::only($filters, ['q', 'stars', 'max_price'])));
 @endphp
-<div class="result-tools">
+<div class="tools">
     <nav class="segmented" aria-label="Urutkan">
         @foreach (['price' => 'Termurah', 'rating' => 'Rating', 'price_desc' => 'Termahal'] as $value => $label)
             <a href="/hotels?{{ http_build_query(array_filter(['sort' => $value] + $filters) + $keep) }}"
@@ -18,28 +18,28 @@
 <div class="modal fade" id="filter-sheet" tabindex="-1" aria-labelledby="filter-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" action="/hotels" method="GET">
-            <div class="modal-header">
+            <div class="modal-header border-0">
                 <h2 class="modal-title fs-5" id="filter-title">Saring hotel</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body pt-0">
                 @foreach ($keep + ['sort' => $sort] as $name => $value)
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
-                <div class="ios-group mb-3">
-                    <div class="ios-row">
-                        <label class="form-label" for="q">Nama hotel</label>
+                <div class="group mb-3">
+                    <div class="row-field">
+                        <label for="q">Nama hotel</label>
                         <input type="search" class="form-control" name="q" id="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
                     </div>
-                    <div class="ios-row">
-                        <label class="form-label" for="max_price">Harga maks</label>
+                    <div class="row-field">
+                        <label for="max_price">Harga maks</label>
                         <input type="number" class="form-control" name="max_price" id="max_price" min="0" step="50000"
                             inputmode="numeric" placeholder="Rp" value="{{ $filters['max_price'] ?? '' }}">
                     </div>
                 </div>
                 <fieldset>
-                    <legend class="form-label">Bintang minimal</legend>
-                    <div class="segmented segmented--radio">
+                    <legend class="fs-6 fw-semibold">Bintang minimal</legend>
+                    <div class="segmented segmented--wide">
                         @foreach (['' => 'Semua', 2 => '2★', 3 => '3★', 4 => '4★', 5 => '5★'] as $value => $label)
                             <input type="radio" class="visually-hidden" name="stars" id="stars-{{ $value ?: 'all' }}"
                                 value="{{ $value }}" @checked((string) ($filters['stars'] ?? '') === (string) $value)>
@@ -48,7 +48,7 @@
                     </div>
                 </fieldset>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer border-0">
                 <a class="btn btn-line" href="/hotels?{{ http_build_query($keep) }}">Hapus saringan</a>
                 <button type="submit" class="btn btn-primary">Terapkan</button>
             </div>

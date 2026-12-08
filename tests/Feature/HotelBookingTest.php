@@ -46,6 +46,7 @@ class HotelBookingTest extends TestCase
         Cache::put('hotel.offer.' . $key, [
             'offer_id' => 'OFFER-1', 'name' => 'Deluxe', 'price' => 500000, 'refundable' => true, 'extras' => 0,
             'hotel_id' => 'lp1', 'hotel_name' => 'Hotel Contoh',
+            'hotel_address' => 'Jalan Uji 1', 'hotel_phone' => '+62 22 000000',
             'from' => '2031-05-01', 'to' => '2031-05-03', 'adults' => 2,
         ], 600);
 
@@ -56,7 +57,7 @@ class HotelBookingTest extends TestCase
     {
         return $override + [
             'first_name' => 'Budi', 'last_name' => 'Uji', 'email' => 'budi@example.com',
-            'phone' => '+62 812 0000 0000', 'agree' => '1',
+            'phone' => '+62 812 0000 0000', 'agree' => '1', 'payment_method' => 'qris',
         ];
     }
 
@@ -95,6 +96,8 @@ class HotelBookingTest extends TestCase
         $this->assertSame(1, HotelBooking::count());
 
         $this->get('/history')->assertSee('Hotel Contoh')->assertSee('Terkonfirmasi');
+        $this->get("/hotel-bookings/{$booking->id}")->assertOk()
+            ->assertSee('Jalan Uji 1')->assertSee('+62 22 000000')->assertSee('QRIS (simulasi)')->assertSee('Bukan bukti pembayaran');
         $this->post("/hotel-bookings/{$booking->id}/cancel")->assertRedirect('/history');
         $this->assertSame(HotelBooking::CANCELLED, $booking->fresh()->status);
     }
@@ -105,6 +108,7 @@ class HotelBookingTest extends TestCase
         $this->checkout();
 
         $this->post('/hotel-book', $this->details(['phone' => 'abc']))->assertRedirect('/hotels');
+        $this->post('/hotel-book', $this->details(['payment_method' => 'uang-asli']))->assertRedirect('/hotels');
         $this->assertSame(0, HotelBooking::count());
     }
 
@@ -140,6 +144,15 @@ class HotelBookingTest extends TestCase
         $other = User::where('username', '!=', 'Customer')->firstOrFail();
         $this->actingAs($other)->post("/hotel-bookings/{$booking->id}/cancel")->assertNotFound();
         $this->assertSame(HotelBooking::CONFIRMED, $booking->fresh()->status);
+
+        // An admin may read the voucher; another guest may not.
+        $this->actingAs($other)->get("/hotel-bookings/{$booking->id}")->assertOk();
+        $this->get('/dashboard')->assertOk()->assertSee('Hotel Contoh');
+        $stranger = User::create([
+            'c_id' => \App\Models\Customer::create(['name' => 'Asing'])->id,
+            'username' => 'asing', 'password' => bcrypt('rahasia-panjang'), 'is_admin' => 0,
+        ]);
+        $this->actingAs($stranger)->get("/hotel-bookings/{$booking->id}")->assertNotFound();
     }
 
     public function test_visitors_must_log_in_and_a_live_key_disables_booking(): void

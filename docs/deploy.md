@@ -43,19 +43,7 @@ sudo chown -R www-data:www-data storage bootstrap/cache
 php artisan hotels:check Bandung
 ```
 
-**Do not run a plain `db:seed` on a public server:** it creates accounts with well-known passwords and bank account numbers that guests could transfer money to.
-
-Seed only the room data:
-
-```bash
-for s in RoomStatusSeeder TypeSeeder RoomSeeder ImageRoomSeeder; do php artisan db:seed --class=$s --force; done
-```
-
-Add payment methods yourself. IDs 1 and 2 are the first two rows. For a demo, use values nobody can send money to:
-
-```bash
-sudo mysql booking -e "INSERT INTO payment_methods (nama, no_rek) VALUES ('OFFLINE', NULL), ('BCA', 'DEMO - JANGAN TRANSFER');"
-```
+**Do not run `db:seed` on a public server:** it creates accounts with well-known passwords.
 
 Register a new account on the site, then set `is_admin = 1` for it in the database.
 
@@ -87,14 +75,6 @@ sudo ln -s /etc/nginx/sites-available/booking /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d your-domain.example
-```
-
-## 5. Cron (expires unpaid bookings)
-
-`sudo crontab -u www-data -e`:
-
-```
-* * * * * cd /var/www/booking && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ## Updating

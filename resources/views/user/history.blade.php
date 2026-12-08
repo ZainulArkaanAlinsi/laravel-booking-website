@@ -1,64 +1,45 @@
-@extends('frontend.inc.main')
+@extends('layouts.app')
 
-@section('title')
-    <title>Booking-Aj | Riwayat pesanan</title>
-@endsection
+@section('title', 'Pesanan saya')
 
 @section('content')
-    <div class="wrap page-head">
-        <p class="eyebrow">{{ $user->Customer->name }}</p>
-        <h1 class="h-page mb-0">Riwayat <em>pesanan.</em></h1>
+    <div class="wrap--narrow head">
+        <h1 class="title">Pesanan saya</h1>
     </div>
 
-    <div class="wrap pb-5">
-        @foreach (['success' => 'success', 'error' => 'danger'] as $key => $style)
-            @if (session($key))
-                <div class="alert alert-{{ $style }}" role="alert">{{ session($key) }}</div>
-            @endif
-        @endforeach
-
-        @include('user.hotel-bookings')
-
-        @forelse ($his as $h)
-            <article class="ticket {{ in_array($h->status, ['Expired', 'Cancelled']) ? 'ticket--off' : '' }}">
-                <div class="ticket__main">
-                    <p class="eyebrow mb-1">{{ $h->created_at?->locale('id')->isoFormat('D MMMM Y, HH.mm') }}</p>
-                    <h2 class="h4 mb-1">Invoice {{ $h->invoice }}</h2>
-                    <p class="price">Rp {{ number_format($h->price, 0, ',', '.') }}</p>
+    <div class="wrap--narrow block d-grid gap-3">
+        @forelse ($bookings as $b)
+            <article class="card-flat">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <p class="muted small mb-1">{{ $b->check_in->locale('id')->isoFormat('D MMM') }} – {{ $b->check_out->locale('id')->isoFormat('D MMM Y') }}</p>
+                    <span class="status status--{{ $b->status }}">{{ \App\Models\HotelBooking::LABELS[$b->status] ?? $b->status }}</span>
                 </div>
-                <div class="ticket__stub">
-                    @if ($h->status == 'Expired')
-                        <span class="status status--wait">Kedaluwarsa</span>
-                        <a class="btn btn-line" href="/rooms">Pesan lagi</a>
-                    @elseif ($h->status == 'Cancelled')
-                        <span class="status status--wait">Dibatalkan</span>
-                        <a class="btn btn-line" href="/rooms">Pesan lagi</a>
-                    @elseif ($h->status == 'Pending' && $h->image == null)
-                        <span class="status status--wait">Belum dibayar</span>
-                        <a class="btn btn-primary" href="/bayar/{{ $h->transaction_id }}">Bayar sekarang</a>
-                        <form action="/history/{{ $h->id }}/cancel" method="post"
-                            onsubmit="return confirm('Batalkan pesanan ini?');">
+                <h2 class="subtitle mb-1">{{ $b->hotel_name }}</h2>
+                <p class="muted small mb-2">{{ $b->room_name }}{{ $b->provider_booking_id ? ' · Kode ' . $b->provider_booking_id : '' }}</p>
+                <p class="price">Rp {{ number_format($b->price, 0, ',', '.') }}</p>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <a class="btn btn-line btn-sm" href="/hotel-bookings/{{ $b->id }}">Lihat voucher</a>
+                    @if (in_array($b->status, ['UNKNOWN', 'PROCESSING']))
+                        <form action="/hotel-bookings/{{ $b->id }}/refresh" method="POST">
                             @csrf
-                            <button type="submit" class="btn btn-link text-danger px-0">Batalkan</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Cek status</button>
                         </form>
-                    @elseif ($h->status == 'Pending')
-                        <span class="status status--wait">Menunggu konfirmasi</span>
-                    @else
-                        <span class="status status--done">{{ $h->status }}</span>
-                        <a class="btn btn-line" href="/invoice/{{ $h->id }}">Lihat invoice</a>
+                    @elseif ($b->status === 'CONFIRMED')
+                        <form action="/hotel-bookings/{{ $b->id }}/cancel" method="POST" class="ms-auto"
+                            data-confirm="{{ $b->refundable ? 'Batalkan pesanan hotel ini?' : 'Tarif ini tidak bisa direfund. Tetap batalkan?' }}">
+                            @csrf
+                            <button type="submit" class="btn btn-link btn-sm text-danger">Batalkan</button>
+                        </form>
                     @endif
                 </div>
             </article>
         @empty
-            @if ($hotelBookings->isEmpty())
-            <div class="panel">
-                <h2 class="h-card">Belum ada pesanan</h2>
-                <p class="lead-muted">Pesanan Anda akan muncul di sini.</p>
-                <a class="btn btn-primary" href="/rooms">Cari kamar</a>
+            <div class="card-flat">
+                <h2 class="subtitle">Belum ada pesanan</h2>
+                <p class="muted">Cari hotel, pilih kamar, lalu pesan. Pesanan muncul di sini.</p>
+                <a class="btn btn-primary" href="/hotels">Cari hotel</a>
             </div>
-            @endif
         @endforelse
-
-        <div class="d-flex justify-content-center mt-4">{{ $his->links('pagination::bootstrap-5') }}</div>
+        {{ $bookings->links('pagination::bootstrap-5') }}
     </div>
 @endsection

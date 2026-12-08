@@ -44,14 +44,4 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
-
-    // Customer.php
-    public function Transactions()
-    {
-        return $this->hasMany(Transaction::class, 'c_id');
-    }
-    public function Payments()
-    {
-        return $this->hasMany(Payment::class, 'c_id');
-    }
 }

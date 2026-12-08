@@ -18,14 +18,13 @@ class UserSeeder extends Seeder
     public function run()
     {
         $adminCustomer = Customer::create(['name' => 'Admin']);
-        $customerCustomer = Customer::create(['name' => 'Customer']);
+        $customerCustomer = Customer::create(['name' => 'Tamu Demo']);
 
         User::updateOrCreate(
             ['username' => 'admin'],
             [
                 'c_id' => $adminCustomer->id,
-                'telp' => 851312512,
-                'email' => 'admin@gmail.com',
+                'email' => 'admin@example.com',
                 'password' => bcrypt('admin'),
                 'is_admin' => 1
             ]
@@ -33,8 +32,7 @@ class UserSeeder extends Seeder
         User::create([
             'username' =>  'Customer',
             'c_id' => $customerCustomer->id,
-            'telp' => 851312512,
-            'email' => 'admsin@gmail.com',
+            'email' => 'tamu@example.com',
             'password' => bcrypt('admin'),
             'is_admin' => 0
         ]);

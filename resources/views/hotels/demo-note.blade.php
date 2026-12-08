@@ -1,1 +1,1 @@
-<p class="demo-note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ app(\App\Services\LiteApi::class)->bookingEnabled() ? 'Mode uji: harga dan pesanan hanya simulasi, tidak ada uang yang ditagih.' : 'Demo: pemesanan dan pembayaran hotel belum dibuka.' }}</p>
+<p class="note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ app(\App\Services\LiteApi::class)->bookingEnabled() ? 'Mode uji: pemesanan dan pembayaran hanya simulasi, tidak ada uang yang ditagih.' : 'Demo: pemesanan dan pembayaran hotel belum dibuka.' }}</p>

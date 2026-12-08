@@ -1,68 +1,27 @@
-# Design system: guest pages
+# Booking Aja design system
 
-Scope: guest-facing pages that use `frontend.inc.main`. Login, register and account pages share these tokens (`resources/css/app.css`). The admin dashboard keeps SB Admin 2 and is re-themed by `public/db/theme.css`, loaded last in `dashboard/layout/main.blade.php`.
+Tokens and styles live in `resources/css/app.css`.
 
-## Direction
-Calm resort, editorial layout: large photography, serif headings, generous spacing, flat surfaces.
+## Brand
 
-## Source of truth
-- Tokens and components: `resources/css/app.css`
-- Behaviour (Bootstrap, header state, date limits, scroll reveal): `resources/js/app.js`
-- Loaded through `resources/views/frontend/inc/links.blade.php` with `@vite`
+- Name: Booking Aja. Wordmark: lowercase `booking` in ink, `aja` in accent.
+- Mark: open door inside an arch on an accent square (`public/brand/mark.svg`, `resources/views/brand/logo.blade.php`).
+- Voice: casual, plain Indonesian. State clearly what is simulated.
 
-## Tokens
-- Color: ivory `#f6f1e7` (page), cream `#ece4d2`, sand `#ddd2ba` (borders), forest `#14291f` (primary),
-  champagne `#c9ae80` (accent on dark), champagne ink `#6f5830` (accent text on light).
-- Type: Cormorant Garamond for headings and prices, Manrope for body text and controls.
-- Radius: see Mobile section tokens (`--radius`, `--radius-control`). No gradients on surfaces, only the hero and header scrims.
+## Visual rules
 
-## Components
-`.btn-primary`, `.btn-line`, `.btn-line-light`, `.btn-gold`, `.booking-bar`, `.room-tile`, `.panel`,
-`.summary`, `.total`, `.split`, `.frame`, `.gallery-grid`, `.eyebrow`.
+- One typeface: Plus Jakarta Sans (400, 600, 700, 800).
+- One accent: `--accent` (#c2410c). Ink, paper and hairlines carry everything else.
+- Flat surfaces with 1px borders. No decorative gradients or stock photography; photos come from hotel data.
+- iOS patterns: translucent header, floating tab bar, grouped list forms, segmented control, bottom sheet on phones, switch.
+- Motion only for feedback (press, tab bar, page transition) and off under `prefers-reduced-motion`.
 
-## Rules
-- Bootstrap 5.3.3 comes from npm. Do not add CDN or `public/bs` copies to guest views.
-- Prices: `Rp 650.000`. Dates: Indonesian locale. Copy: Indonesian.
-- Keep the skip link, visible focus, labelled inputs, and `prefers-reduced-motion` support.
-- Large photos: serve resized copies from `public/img/opt/`; keep originals.
+## Honesty rules
 
-## Not covered yet
-The invoice page still carries its own inline styles.
+- Missing provider data shows "Tidak tersedia". Never invent contact details.
+- Every booking and voucher screen says payment is simulated.
+- Never ask for card or bank account numbers.
 
-## Mobile (below 992px)
+## Checked
 
-- Bottom tab bar (`frontend/inc/tabbar.blade.php`): Beranda, Kamar, Pesanan, Akun.
-- Radius: 1.125rem for surfaces, 0.875rem for fields, full pill for buttons.
-- Facility and gallery rows swipe horizontally; room entries are single cards.
-- Room detail keeps a fixed price + book bar above the tab bar.
-- Touch targets at least 48px, 16px form text, safe-area insets.
-- `public/manifest.webmanifest` lets phones add the site to the home screen.
-
-
-## iOS-inspired layer
-
-- Glass (blur + translucency) only on navigation: header, floating tab bar, bottom sheets. Content stays on solid surfaces.
-- The tab bar shrinks to icons while scrolling down. Dialogs are bottom sheets below 992px.
-- Below 992px headings use the system font in bold; the serif stays for the wordmark and desktop.
-- Spring easing `--spring`; page cross-fade via `@view-transition`. Reduced motion and reduced transparency are honoured.
-
-## Section identities
-
-Every section has its own composition. Do not reuse one card pattern across them.
-
-| Place | Pattern |
-|---|---|
-| Landing rooms | Horizontal poster rail |
-| Facilities | Bento grid |
-| Gallery | Large photo with thumbnail strip |
-| Location | Map with floating place card |
-| Contact page | Grouped list |
-| Booking history | Ticket stubs |
-| Search results | Compact rows |
-| Room specs | Icon widgets |
-
-## iPhone look
-
-- System font and sentence case on all screens; the serif is only for the wordmark.
-- Forms use inset grouped lists (`.ios-group` / `.ios-row`), switches and a guest stepper.
-- The mobile menu is a light grouped list.
+Browser check on 390px and 1280px widths. Not checked: real iOS Safari, screen reader.

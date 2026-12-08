@@ -1,39 +1,31 @@
-@extends('frontend.inc.main')
+@extends('layouts.app')
 
-@section('title')
-    <title>Booking-Aj | Foto profil</title>
-@endsection
+@section('title', 'Foto profil')
 
 @section('content')
-    <div class="wrap page-head">
-        <p class="eyebrow">{{ $user->Customer->name }}</p>
-        <h1 class="h-page mb-0">{{ $user->image == null ? 'Tambah' : 'Ubah' }} <em>foto profil.</em></h1>
+    <div class="wrap--narrow head text-center">
+        @include('user.avatar', ['user' => $user])
+        <h1 class="subtitle mt-3">Foto profil</h1>
     </div>
-
-    <form id="delete-photo" action="/myaccount/{{ $user->id }}/delete-foto" method="post">@csrf</form>
-
-    <div class="wrap pb-5 account">
-        <aside class="panel text-center">
-            <img src="{{ $user->image == null ? '/img/default-user.jpg' : asset('storage/' . $user->image) }}"
-                alt="Foto profil saat ini" class="avatar mb-3">
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="/myaccount" class="btn btn-line">Kembali</a>
-                @if ($user->image != null)
-                    <button type="submit" form="delete-photo" class="btn btn-outline-danger">Hapus foto</button>
-                @endif
-            </div>
-        </aside>
-
-        <form action="/myaccount/addimage" method="post" enctype="multipart/form-data" class="panel align-self-start">
+    <div class="wrap--narrow block">
+        <form action="/myaccount/addimage" method="post" enctype="multipart/form-data" class="card-flat">
             @csrf
             <input type="hidden" name="id" value="{{ $user->id }}">
-            <label for="bukti" class="form-label">Pilih gambar</label>
-            <input type="file" class="form-control @error('image') is-invalid @enderror" required name="image"
-                id="bukti" accept="image/*">
+            <label for="image" class="form-label">Pilih gambar (maks 5 MB)</label>
+            <input type="file" class="form-control @error('image') is-invalid @enderror" required name="image" id="image" accept="image/*">
             @error('image')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
-            <button class="btn btn-primary mt-4" type="submit">Unggah</button>
+            <button class="btn btn-primary mt-3" type="submit">Unggah</button>
         </form>
+        <div class="d-flex gap-2 mt-3">
+            <a href="/myaccount" class="btn btn-line">Kembali</a>
+            @if ($user->image)
+                <form action="/myaccount/{{ $user->id }}/delete-foto" method="post" data-confirm="Hapus foto profil?">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger">Hapus foto</button>
+                </form>
+            @endif
+        </div>
     </div>
 @endsection

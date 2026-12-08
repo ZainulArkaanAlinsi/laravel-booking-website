@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f4f1">
+    <title>@yield('title', 'Cari hotel di Indonesia') · {{ config('hotel.name') }}</title>
+    <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/brand/icon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+@php
+    $user = Auth::user();
+    $tabs = [
+        ['/', 'Cari', 'search', Request::is('/', 'hotels*', 'hotel-checkout')],
+        [$user ? '/history' : '/login', 'Pesanan', 'ticket-perforated', Request::is('history', 'hotel-bookings*')],
+        [$user ? '/myaccount' : '/login', $user ? 'Akun' : 'Masuk', 'person', Request::is('myaccount*', 'login', 'register')],
+    ];
+@endphp
+<body>
+    <a class="skip-link" href="#konten">Lompat ke konten</a>
+
+    <header class="top">
+        <div class="wrap top__row">
+            @include('brand.logo')
+            <nav class="top__nav" aria-label="Menu utama">
+                <a href="/hotels" @if (Request::is('hotels*')) aria-current="page" @endif>Cari hotel</a>
+                <a href="/about" @if (Request::is('about')) aria-current="page" @endif>Tentang</a>
+                @if ($user)
+                    <a href="/history" @if (Request::is('history')) aria-current="page" @endif>Pesanan</a>
+                    <a href="/myaccount" @if (Request::is('myaccount*')) aria-current="page" @endif>{{ $user->username }}</a>
+                @endif
+            </nav>
+            <div class="d-flex align-items-center gap-2">
+                @if ($user?->is_admin)
+                    <a class="btn btn-line btn-sm" href="/dashboard">Dashboard</a>
+                @endif
+                @if ($user)
+                    <form action="/logout" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-line btn-sm">Keluar</button>
+                    </form>
+                @else
+                    <a class="btn btn-primary btn-sm" href="/login">Masuk</a>
+                @endif
+            </div>
+        </div>
+    </header>
+
+    <main id="konten">
+        @foreach (['success' => 'success', 'error' => 'danger', 'loginError' => 'danger'] as $key => $style)
+            @if (session($key))
+                <div class="wrap pt-3">
+                    <div class="alert alert-{{ $style }} mb-0" role="{{ $style === 'danger' ? 'alert' : 'status' }}">{{ session($key) }}</div>
+                </div>
+            @endif
+        @endforeach
+        @yield('content')
+    </main>
+
+    <footer class="foot">
+        <div class="wrap foot__row">
+            <p class="mb-0">{{ config('hotel.name') }} adalah proyek portofolio. Data hotel dari penyedia, pembayaran hanya simulasi.</p>
+            <a href="/about">Tentang proyek ini</a>
+        </div>
+    </footer>
+
+    <nav class="tabbar" aria-label="Navigasi cepat">
+        @foreach ($tabs as [$url, $label, $icon, $active])
+            <a href="{{ $url }}" @if ($active) aria-current="page" @endif>
+                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i>
+                <span>{{ $label }}</span>
+            </a>
+        @endforeach
+    </nav>
+</body>
+</html>

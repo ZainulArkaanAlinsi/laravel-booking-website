@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use RuntimeException;
 
 class HotelBookingController extends Controller
@@ -48,6 +49,10 @@ class HotelBookingController extends Controller
             'reference' => (string) Str::uuid(),
             'hotel_id' => $offer['hotel_id'],
             'hotel_name' => $offer['hotel_name'],
+            'hotel_address' => $offer['hotel_address'] ?? null,
+            'hotel_phone' => $offer['hotel_phone'] ?? null,
+            'checkin_time' => $offer['checkin_time'] ?? null,
+            'checkout_time' => $offer['checkout_time'] ?? null,
             'room_name' => $offer['name'],
             'check_in' => $offer['from'],
             'check_out' => $offer['to'],
@@ -76,6 +81,7 @@ class HotelBookingController extends Controller
             'last_name' => ['required', 'string', 'max:60'],
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'regex:/^\+?[0-9 \-]{8,20}$/'],
+            'payment_method' => ['required', Rule::in(array_keys(config('hotel.payment_methods')))],
             'agree' => ['accepted'],
         ]);
 
@@ -101,6 +107,7 @@ class HotelBookingController extends Controller
                 'guest_name' => $guest['first_name'] . ' ' . $guest['last_name'],
                 'guest_email' => $guest['email'],
                 'guest_phone' => $guest['phone'],
+                'payment_method' => $guest['payment_method'],
                 'status' => HotelBooking::PROCESSING,
             ],
         ));
@@ -118,10 +125,20 @@ class HotelBookingController extends Controller
         }
 
         return redirect('/history')->with(...match ($booking->status) {
-            HotelBooking::CONFIRMED => ['success', 'Pesanan hotel terkonfirmasi (uji coba, tanpa pembayaran).'],
+            HotelBooking::CONFIRMED => ['success', 'Pesanan terkonfirmasi. Pembayaran hanya simulasi.'],
             HotelBooking::FAILED => ['error', 'Pesanan ditolak penyedia. Tidak ada yang dipesan.'],
             default => ['error', 'Status pesanan belum pasti. Jangan pesan ulang, tekan "Cek status".'],
         });
+    }
+
+    public function voucher(HotelBooking $booking)
+    {
+        if (Auth::guest()) {
+            return redirect('/login');
+        }
+        abort_unless($booking->user_id === Auth::id() || Auth::user()->is_admin, 404);
+
+        return view('hotels.voucher', compact('booking'));
     }
 
     public function refresh(LiteApi $api, HotelBooking $booking)

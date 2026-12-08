@@ -3,120 +3,77 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\Payment;
+use App\Models\HotelBooking;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    // Admin: these routes are already behind the "admin" middleware.
+
     public function index()
     {
-        if (Auth::guest()) {
-            return redirect('/login');
-        }
-        if (Auth::user()->is_admin == 0) {
-            abort(404);
-        }
-        $user = User::where('is_admin', 0)->get();
-        $p = $user->count();
-        return view('dashboard.user.index', compact('p', 'user'));
+        return view('dashboard.user.index', ['users' => User::with('Customer')->where('is_admin', 0)->latest('id')->paginate(20)]);
     }
 
     public function create()
     {
-        if (Auth::guest()) {
-            return redirect('/login');
-        }
-        if (Auth::user()->is_admin == 0) {
-            abort(404);
-        }
-        return view('dashboard.user.create');
-    }
-
-    public function post(Request $request)
-    {
-        $validatedData = $request->validate([
-            'name' => 'required',
-            'username' => 'required|unique:users|min:3',
-            'email' => 'required|unique:users|email',
-            'password' => 'required',
-            'telp' => 'nullable|numeric',
-            'birthdate' => 'nullable',
-            'jk' => 'required',
-            'job' => 'nullable',
-            'address' => 'nullable',
-            'image' => 'nullable',
-            'is_admin' => 'nullable'
-        ]);
-        if ($request->file('image')) {
-            $image = $validatedData['image'] = $request->file('image')->store('user-images');
-        } else {
-            $image = null;
-        }
-        $cus = Customer::create([
-            'name' => $request->name,
-            'address' => $request->address,
-            'jk' => $request->jk,
-            'job' => $request->job,
-            'birthdate' => $request->birthdate,
-        ]);
-        User::create([
-            'c_id' => $cus->id,
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
-            'telp' => $request->telp,
-            'image' => $image,
-            'is_admin' => $request->is_admin
-        ]);
-        return redirect('/dashboard/user')->with('success', 'Data berhasil dibuat');
+        return view('dashboard.user.form', ['user' => null]);
     }
 
     public function edit(User $user)
     {
-        if (Auth::guest()) {
-            return redirect('/login');
-        }
-        if (Auth::user()->is_admin == 0) {
-            abort(404);
-        }
-        return view('dashboard.user.edit', compact('user'));
+        return view('dashboard.user.form', compact('user'));
+    }
+
+    public function post(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'max:255'],
+            'username' => ['required', 'min:3', 'max:255', 'unique:users'],
+            'email' => ['required', 'email', 'max:255', 'unique:users'],
+            'telp' => ['nullable', 'regex:/^\+?[0-9 \-]{6,20}$/'],
+            'password' => ['required', 'min:8', 'max:255'],
+        ]);
+
+        User::create([
+            'c_id' => Customer::create(['name' => $data['name']])->id,
+            'username' => $data['username'],
+            'email' => $data['email'],
+            'telp' => $data['telp'] ?? null,
+            'password' => bcrypt($data['password']),
+            'is_admin' => 0,
+        ]);
+
+        return redirect('/dashboard/user')->with('success', 'Pengguna dibuat.');
     }
 
     public function update(Request $request)
     {
-        $p = User::findOrFail($request->id);
-        $c = Customer::findOrFail($p->Customer->id);
-        $request->validate($this->identityRules($p));
+        $this->saveIdentity($request, User::findOrFail($request->id));
 
-        $request->validate([
-            'name' => 'nullable',
-            'username' => 'nullable',
-            'email' => 'nullable',
-            'telp' => 'nullable',
-            'address' => 'nullable',
-            'jk' => 'nullable',
-            'job' => 'nullable',
-            'birthdate' => 'nullable',
-            'card_number' => 'nullable',
-        ]);
-        $c->update([
-            'name' => $request->name,
-            'address' => $request->address,
-            'jk' => $request->jk,
-            'job' => $request->job,
-            'birthdate' => $request->birthdate
-        ]);
-        $p->update([
-            'username' => $request->username,
-            'email' => $request->email,
-            'telp' => $request->telp,
-            'card_number' => $request->card_number,
-        ]);
-        return redirect('/dashboard/user')->with('success', 'Data berhasil di edit');
+        return redirect('/dashboard/user')->with('success', 'Pengguna diperbarui.');
+    }
+
+    public function delete($id)
+    {
+        User::where('is_admin', 0)->findOrFail($id)->delete();
+
+        return back()->with('success', 'Pengguna dihapus.');
+    }
+
+    // The signed-in guest.
+
+    public function profile()
+    {
+        if (Auth::guest()) {
+            return redirect('/login');
+        }
+
+        return view('user.profile', ['user' => Auth::user()]);
     }
 
     public function updatefront(Request $request, $id)
@@ -125,71 +82,19 @@ class UserController extends Controller
             return redirect('/login');
         }
         abort_unless(Auth::id() == $id, 404);
-        $p = User::findOrFail($id);
-        $c = Customer::findOrFail($p->Customer->id);
+        $user = Auth::user();
 
         if ($request->newpassword) {
-            $request->validate(['newpassword' => 'min:3']);
-            if ($request->confirmation != $request->newpassword) {
-                return redirect('/myaccount')->with('error', 'Password Tidak Sama!');
+            $request->validate(['newpassword' => ['min:8', 'max:255']]);
+            if ($request->confirmation !== $request->newpassword) {
+                return redirect('/myaccount')->with('error', 'Password tidak sama.');
             }
-            $p->update(['password' => bcrypt($request->newpassword)]);
+            $user->update(['password' => bcrypt($request->newpassword)]);
         } else {
-            $request->validate($this->identityRules($p));
-            $request->validate([
-                'name' => 'nullable',
-                'username' => 'nullable',
-                'email' => 'nullable',
-                'telp' => 'nullable',
-                'address' => 'nullable',
-                'jk' => 'nullable',
-                'job' => 'nullable',
-                'birthdate' => 'nullable',
-                'card_number' => 'nullable',
-                'nik' => 'nullable'
-            ]);
-            $c->update([
-                'name' => $request->name,
-                'address' => $request->address,
-                'jk' => $request->jk,
-                'job' => $request->job,
-                'birthdate' => $request->birthdate,
-                'nik' => $request->nik,
-            ]);
-            $p->update([
-                'username' => $request->username,
-                'email' => $request->email,
-                'telp' => $request->telp,
-                'card_number' => $request->card_number,
-            ]);
+            $this->saveIdentity($request, $user);
         }
-        return redirect('/myaccount')->with('success', 'Data berhasil di edit');
-    }
 
-    // Username is the login key and email must stay one per account.
-    private function identityRules(User $user): array
-    {
-        return [
-            'name' => 'sometimes|required|max:255',
-            'username' => ['required', 'min:3', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-        ];
-    }
-
-    public function delete($id)
-    {
-        $p = User::findOrFail($id);
-        $p->delete();
-        return back()->with('success', 'Data berhasil dihapus');
-    }
-
-    public function profile()
-    {
-        if (Auth::guest()) {
-            return redirect('/login');
-        }
-        $user = Auth::user();
-        return view('user.profile', compact('user'));
+        return redirect('/myaccount')->with('success', 'Perubahan disimpan.');
     }
 
     public function cusedit()
@@ -197,8 +102,8 @@ class UserController extends Controller
         if (Auth::guest()) {
             return redirect('/login');
         }
-        $user = Auth::user();
-        return view('user.edit', compact('user'));
+
+        return view('user.edit', ['user' => Auth::user()]);
     }
 
     public function cusfoto(Request $request)
@@ -208,15 +113,11 @@ class UserController extends Controller
         }
         // Always the signed-in account, and checked before anything is stored.
         abort_unless(Auth::id() == $request->id, 404);
-        $request->validate([
-            'image' => 'required|image|file|max:5120', // the form says 5 MB
-        ]);
-        $image = $request->file('image')->store('user-images', 'public');
-        $user = Auth::user();
-        $user->update([
-            'image' => $image
-        ]);
-        return back()->with('success', 'Image berhasil diupdate!');
+        $request->validate(['image' => 'required|image|file|max:5120']); // the form says 5 MB
+
+        Auth::user()->update(['image' => $request->file('image')->store('user-images', 'public')]);
+
+        return back()->with('success', 'Foto diperbarui.');
     }
 
     public function delfoto($id)
@@ -225,16 +126,13 @@ class UserController extends Controller
             return redirect('/login');
         }
         abort_unless(Auth::id() == $id, 404);
-        $user = User::findOrFail($id);
-        $image = $user->image;
-        $path  = storage_path() . "/app/public/" . $image;
-        if (File::exists($path)) {
-            unlink($path);
+        $user = Auth::user();
+        if ($user->image) {
+            Storage::disk('public')->delete($user->image);
+            $user->update(['image' => null]);
         }
-        $user->update([
-            'image' => null
-        ]);
-        return back()->with('success', 'Image berhasil dihapus!');
+
+        return back()->with('success', 'Foto dihapus.');
     }
 
     public function history()
@@ -242,12 +140,25 @@ class UserController extends Controller
         if (Auth::guest()) {
             return redirect('/login');
         }
-        $id = Auth::user()->Customer->id;
-        $user = Auth::user();
-        $not = [1];
-        $his = Payment::where('c_id', $id)->orderby('id', 'desc')->wherenotin('payment_method_id', $not)->paginate(10);
-        $hotelBookings = \App\Models\HotelBooking::where('user_id', $user->id)->latest('id')->limit(50)->get();
 
-        return view('user.history', compact('his', 'user', 'hotelBookings'));
+        return view('user.history', [
+            'bookings' => HotelBooking::where('user_id', Auth::id())->latest('id')->paginate(10),
+        ]);
+    }
+
+    /** Only the fields a booking needs are collected. */
+    private function saveIdentity(Request $request, User $user): void
+    {
+        $data = $request->validate([
+            'name' => 'sometimes|required|max:255',
+            'username' => ['required', 'min:3', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'telp' => ['nullable', 'regex:/^\+?[0-9 \-]{6,20}$/'],
+        ]);
+
+        if (isset($data['name'])) {
+            $user->Customer->update(['name' => $data['name']]);
+        }
+        $user->update(collect($data)->only('username', 'email', 'telp')->all());
     }
 }

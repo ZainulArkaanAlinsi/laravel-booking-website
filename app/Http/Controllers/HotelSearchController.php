@@ -13,23 +13,27 @@ class HotelSearchController extends Controller
 {
     private const PER_PAGE = 20;
 
-    private const POPULAR = ['Bali', 'Lombok', 'Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Kuta', 'Ubud', 'Bogor', 'Malang', 'Semarang', 'Medan', 'Makassar', 'Labuan Bajo'];
+    // Destination => region shown under it.
+    private const POPULAR = [
+        'Bali' => 'Satu pulau', 'Jakarta' => 'DKI Jakarta', 'Bandung' => 'Jawa Barat', 'Yogyakarta' => 'DI Yogyakarta',
+        'Surabaya' => 'Jawa Timur', 'Lombok' => 'Satu pulau', 'Bogor' => 'Jawa Barat', 'Malang' => 'Jawa Timur',
+        'Semarang' => 'Jawa Tengah', 'Medan' => 'Sumatera Utara', 'Makassar' => 'Sulawesi Selatan', 'Labuan Bajo' => 'Nusa Tenggara Timur',
+    ];
 
-    /** Marketplace front page. Without a provider key the single-hotel landing page stays. */
     public function home(LiteApi $api)
     {
-        if (! $api->configured()) {
-            return app()->call([app(IndexController::class), 'index']);
-        }
+        $cities = [];
 
-        try {
-            $cities = $api->destinations();
-        } catch (RuntimeException $e) {
-            report($e);
-            $cities = [];
+        if ($api->configured()) {
+            try {
+                $cities = $api->destinations();
+            } catch (RuntimeException $e) {
+                report($e);
+            }
         }
 
         return view('hotels.home', compact('cities') + [
+            'configured' => $api->configured(),
             'popular' => self::POPULAR,
             'stay' => ['from' => today()->addDays(14)->toDateString(), 'to' => today()->addDays(15)->toDateString(), 'adults' => 2],
         ]);
@@ -109,6 +113,10 @@ class HotelSearchController extends Controller
                 Cache::put('hotel.offer.' . $offers[$index]['key'], $offer + [
                     'hotel_id' => $id,
                     'hotel_name' => $hotel['name'],
+                    'hotel_address' => Str::limit(collect([$hotel['address'] ?? null, $hotel['city'] ?? null])->filter()->implode(', '), 250, ''),
+                    'hotel_phone' => Str::limit((string) ($hotel['phone'] ?? ''), 40, '') ?: null,
+                    'checkin_time' => Str::limit((string) ($hotel['checkinCheckoutTimes']['checkin_start'] ?? ''), 20, '') ?: null,
+                    'checkout_time' => Str::limit((string) ($hotel['checkinCheckoutTimes']['checkout'] ?? ''), 20, '') ?: null,
                     'from' => $search['from'],
                     'to' => $search['to'],
                     'adults' => (int) $search['adults'],
