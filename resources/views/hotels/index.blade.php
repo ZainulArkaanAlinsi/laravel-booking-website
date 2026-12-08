@@ -22,7 +22,7 @@
         @elseif ($search && ! $available)
             <div class="panel">
                 <h2 class="h-card">Tidak ada kamar tersedia</h2>
-                <p class="lead-muted mb-0">Coba kota atau tanggal lain.</p>
+                <p class="lead-muted mb-0">Coba nama kota atau daerah (misalnya Jakarta, Ubud, Malang), pulau Bali atau Lombok, atau tanggal lain.</p>
             </div>
         @elseif ($search)
             @include('hotels.filters')

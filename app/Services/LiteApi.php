@@ -19,6 +19,24 @@ class LiteApi
 
     private const MAX_HOTELS = 1000;
 
+    // Islands people search by name but that the provider does not treat as a city: [latitude, longitude, radius in metres].
+    private const AREAS = [
+        'bali' => [-8.40, 115.19, 80000],
+        'lombok' => [-8.57, 116.32, 70000],
+    ];
+
+    // Everyday names mapped to the provider's city names.
+    private const ALIASES = [
+        'jogja' => 'Yogyakarta',
+        'jogjakarta' => 'Yogyakarta',
+        'yogya' => 'Yogyakarta',
+        'jakarta pusat' => 'Jakarta',
+        'jakarta selatan' => 'Jakarta',
+        'jakarta barat' => 'Jakarta',
+        'jakarta timur' => 'Jakarta',
+        'jakarta utara' => 'Jakarta',
+    ];
+
     // Most rates are "package" rates that may not be shown, so ask for several per hotel.
     private const RATES_PER_HOTEL = 30;
 
@@ -38,6 +56,12 @@ class LiteApi
         });
     }
 
+    /** Names offered in the search box: islands first, then the provider's cities. */
+    public function destinations(): array
+    {
+        return array_values(array_unique(array_merge(array_map('ucfirst', array_keys(self::AREAS)), $this->cities())));
+    }
+
     /**
      * Hotels of one city that have at least one bookable rate, cheapest first.
      */
@@ -51,9 +75,16 @@ class LiteApi
 
     private function fetch(string $city, string $checkin, string $checkout, int $adults): array
     {
-        $body = $this->rates([
-            'countryCode' => self::COUNTRY,
-            'cityName' => $city,
+        $name = mb_strtolower(trim(preg_replace('/\s+/', ' ', $city)));
+
+        if (isset(self::AREAS[$name])) {
+            [$latitude, $longitude, $radius] = self::AREAS[$name];
+            $where = compact('latitude', 'longitude', 'radius');
+        } else {
+            $where = ['countryCode' => self::COUNTRY, 'cityName' => self::ALIASES[$name] ?? trim($city)];
+        }
+
+        $body = $this->rates($where + [
             'includeHotelData' => true,
             'maxRatesPerHotel' => self::RATES_PER_HOTEL,
             'limit' => self::MAX_HOTELS,

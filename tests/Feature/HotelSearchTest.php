@@ -137,6 +137,19 @@ class HotelSearchTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_islands_and_nicknames_are_understood(): void
+    {
+        $this->fakeProvider([['rates' => [$this->rate(500000)]]]);
+
+        $this->get('/hotels?' . $this->query(['city' => 'Bali']))->assertSee('Hotel Contoh');
+        $this->get('/hotels?' . $this->query(['city' => '  Jogja ']))->assertSee('Hotel Contoh');
+
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/hotels/rates')
+            && isset($r['latitude'], $r['radius']) && ! isset($r['cityName']));
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/hotels/rates')
+            && ($r['cityName'] ?? null) === 'Yogyakarta');
+    }
+
     public function test_detail_shows_offers_and_extra_fees_without_provider_markup(): void
     {
         $this->fakeProvider([['rates' => [$this->rate(500000)]]]);

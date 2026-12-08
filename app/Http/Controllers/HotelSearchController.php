@@ -11,7 +11,7 @@ class HotelSearchController extends Controller
 {
     private const PER_PAGE = 20;
 
-    private const POPULAR = ['Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Kuta', 'Ubud', 'Bogor', 'Malang', 'Semarang', 'Medan', 'Makassar', 'Labuan Bajo'];
+    private const POPULAR = ['Bali', 'Lombok', 'Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Kuta', 'Ubud', 'Bogor', 'Malang', 'Semarang', 'Medan', 'Makassar', 'Labuan Bajo'];
 
     /** Marketplace front page. Without a provider key the single-hotel landing page stays. */
     public function home(LiteApi $api)
@@ -21,7 +21,7 @@ class HotelSearchController extends Controller
         }
 
         try {
-            $cities = $api->cities();
+            $cities = $api->destinations();
         } catch (RuntimeException $e) {
             report($e);
             $cities = [];
@@ -47,7 +47,7 @@ class HotelSearchController extends Controller
 
         if ($api->configured()) {
             try {
-                $cities = $api->cities();
+                $cities = $api->destinations();
 
                 if ($search) {
                     $hotels = $api->search($search['city'], $search['from'], $search['to'], (int) $search['adults']);
