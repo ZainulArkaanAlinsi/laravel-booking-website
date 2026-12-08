@@ -153,11 +153,15 @@ class LiteApi
             throw new RuntimeException('LITEAPI_KEY is not set.');
         }
 
+        // Leave PHP more time than the HTTP client, so a slow provider ends in a
+        // readable message instead of a fatal "maximum execution time" error.
+        set_time_limit(90);
+
         $http = Http::baseUrl(config('services.liteapi.url'))
             ->withHeaders(['X-API-Key' => config('services.liteapi.key')])
             ->acceptJson()
             ->connectTimeout(5)
-            ->timeout(30);
+            ->timeout(25);
 
         try {
             return $call($http)->throw()->json() ?? [];
