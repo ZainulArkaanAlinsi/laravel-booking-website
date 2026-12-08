@@ -118,3 +118,20 @@ document.querySelectorAll('.booking-bar input[type="number"]').forEach((input) =
     };
     box.append(button(-1, 'Kurangi tamu', '−'), input, button(1, 'Tambah tamu', '+'));
 });
+
+// Provider searches take a few seconds: show progress and block double submits.
+document.querySelectorAll('form[data-loading]').forEach((form) => {
+    const button = form.querySelector('[type="submit"]');
+    let label;
+    form.addEventListener('submit', () => {
+        label = button.textContent;
+        button.textContent = form.dataset.loading;
+        button.disabled = true;
+    });
+    // Restore the button when the page comes back from the back/forward cache.
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted || !label) return;
+        button.textContent = label;
+        button.disabled = false;
+    });
+});

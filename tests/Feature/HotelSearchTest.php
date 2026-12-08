@@ -89,6 +89,24 @@ class HotelSearchTest extends TestCase
             && $request['occupancies'] === [['adults' => 2]]);
     }
 
+    public function test_long_results_are_paged_from_one_provider_call(): void
+    {
+        $data = $hotels = [];
+        foreach (range(1, 25) as $i) {
+            $data[] = ['hotelId' => "h$i", 'roomTypes' => [['rates' => [$this->rate(100000 + $i)]]]];
+            $hotels[] = ['id' => "h$i", 'name' => "Penginapan nomor $i."];
+        }
+        Http::fake([
+            '*/data/cities*' => Http::response(['data' => [['city' => 'Bandung']]]),
+            '*/hotels/rates' => Http::response(compact('data', 'hotels')),
+        ]);
+
+        $this->get('/hotels?' . $this->query())->assertSee('25 hotel di Bandung')->assertSee('nomor 20.')->assertDontSee('nomor 21.');
+        $this->get('/hotels?' . $this->query() . '&page=2')->assertSee('nomor 21.')->assertSee('nomor 25.');
+
+        Http::assertSentCount(2); // cities once, rates once
+    }
+
     public function test_detail_shows_offers_and_extra_fees_without_provider_markup(): void
     {
         $this->fakeProvider([['rates' => [$this->rate(500000)]]]);

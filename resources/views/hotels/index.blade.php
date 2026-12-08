@@ -19,13 +19,13 @@
             </div>
         @elseif ($failed)
             <div class="alert alert-danger" role="alert">Data hotel sedang tidak bisa diambil. Coba lagi sebentar.</div>
-        @elseif ($search && ! $hotels)
+        @elseif ($search && ! $hotels->total())
             <div class="panel">
                 <h2 class="h-card">Tidak ada kamar tersedia</h2>
                 <p class="lead-muted mb-0">Coba kota atau tanggal lain.</p>
             </div>
         @elseif ($search)
-            <p class="lead-muted" role="status">{{ count($hotels) }} hotel di {{ $search['city'] }}, harga total untuk tanggal yang dipilih.</p>
+            <p class="lead-muted" role="status">{{ $hotels->total() }} hotel di {{ $search['city'] }}, harga total untuk tanggal yang dipilih.</p>
             <div class="result-list">
                 @foreach ($hotels as $hotel)
                     <article class="room-tile">
@@ -46,8 +46,9 @@
                     </article>
                 @endforeach
             </div>
+            <div class="d-flex justify-content-center mt-4">{{ $hotels->links('pagination::bootstrap-5') }}</div>
         @else
-            <p class="lead-muted">Pilih kota dan tanggal untuk melihat hotel serta harga yang tersedia.</p>
+            <p class="lead-muted">Pilih kota mana saja di Indonesia dan tanggal untuk melihat hotel serta harga yang tersedia.</p>
         @endif
     </div>
 @endsection

@@ -1,1 +1,1 @@
-<p class="demo-note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Demo: pemesanan dan pembayaran hotel belum dibuka.</p>
+<p class="demo-note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Demo: pemesanan dan pembayaran hotel belum dibuka.{{ str_starts_with((string) config('services.liteapi.key'), 'sand') ? ' Harga berasal dari lingkungan uji.' : '' }}</p>

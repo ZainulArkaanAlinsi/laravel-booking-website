@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -15,6 +16,11 @@ use RuntimeException;
 class LiteApi
 {
     private const COUNTRY = 'ID';
+
+    private const MAX_HOTELS = 1000;
+
+    // Most rates are "package" rates that may not be shown, so ask for several per hotel.
+    private const RATES_PER_HOTEL = 30;
 
     public function configured(): bool
     {
@@ -37,12 +43,20 @@ class LiteApi
      */
     public function search(string $city, string $checkin, string $checkout, int $adults): array
     {
+        // A short cache lets visitors page through results without a new provider call.
+        $key = 'liteapi.search.' . md5(implode('|', [mb_strtolower($city), $checkin, $checkout, $adults]));
+
+        return Cache::remember($key, now()->addMinutes(5), fn () => $this->fetch($city, $checkin, $checkout, $adults));
+    }
+
+    private function fetch(string $city, string $checkin, string $checkout, int $adults): array
+    {
         $body = $this->rates([
             'countryCode' => self::COUNTRY,
             'cityName' => $city,
             'includeHotelData' => true,
-            'maxRatesPerHotel' => 1,
-            'limit' => 40,
+            'maxRatesPerHotel' => self::RATES_PER_HOTEL,
+            'limit' => self::MAX_HOTELS,
         ], $checkin, $checkout, $adults);
 
         $hotels = collect($body['hotels'] ?? [])->keyBy('id');
@@ -52,7 +66,12 @@ class LiteApi
                 $offers = $this->offers($result);
                 $hotel = $hotels->get($result['hotelId'] ?? null);
 
-                return $offers && $hotel ? $hotel + ['offer' => $offers[0]] : null;
+                if (! $offers || ! $hotel) {
+                    return null;
+                }
+
+                // Keep only what the list shows, so the cached result stays small.
+                return Arr::only($hotel, ['id', 'name', 'address', 'main_photo', 'rating']) + ['offer' => $offers[0]];
             })
             ->filter()
             ->sortBy('offer.price')
@@ -67,7 +86,7 @@ class LiteApi
 
     public function hotelOffers(string $id, string $checkin, string $checkout, int $adults): array
     {
-        $body = $this->rates(['hotelIds' => [$id], 'maxRatesPerHotel' => 12], $checkin, $checkout, $adults);
+        $body = $this->rates(['hotelIds' => [$id], 'maxRatesPerHotel' => self::RATES_PER_HOTEL], $checkin, $checkout, $adults);
 
         return $this->offers($body['data'][0] ?? []);
     }
@@ -138,7 +157,7 @@ class LiteApi
             ->withHeaders(['X-API-Key' => config('services.liteapi.key')])
             ->acceptJson()
             ->connectTimeout(5)
-            ->timeout(20);
+            ->timeout(30);
 
         try {
             return $call($http)->throw()->json() ?? [];

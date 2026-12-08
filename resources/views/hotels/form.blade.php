@@ -1,4 +1,4 @@
-<form action="{{ $action }}" method="GET" class="booking-bar border">
+<form action="{{ $action }}" method="GET" class="booking-bar border" data-loading="Mencari hotel…">
     @isset($cities)
         <div>
             <label class="form-label" for="city">Kota</label>

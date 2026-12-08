@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Services\LiteApi;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use RuntimeException;
 
 class HotelSearchController extends Controller
 {
+    private const PER_PAGE = 20;
+
     public function index(Request $request, LiteApi $api)
     {
         $search = $this->search($request, ['city' => ['required', 'string', 'max:80']]);
@@ -26,6 +29,15 @@ class HotelSearchController extends Controller
                 $failed = true;
             }
         }
+
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $hotels = new LengthAwarePaginator(
+            array_slice($hotels, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
+            count($hotels),
+            self::PER_PAGE,
+            $page,
+            ['path' => $request->url(), 'query' => $request->only('city', 'from', 'to', 'adults')],
+        );
 
         return view('hotels.index', compact('search', 'cities', 'hotels', 'failed') + [
             'configured' => $api->configured(),
