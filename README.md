@@ -78,6 +78,9 @@ The feature tests force an in-memory SQLite database, so they need the `pdo_sqli
 
 1. Create an account and copy a **sandbox** key.
 2. Add `LITEAPI_KEY=your-key` to `.env`. Never commit it or put it in front-end code.
-3. Open `/hotels`.
+3. Run `php artisan hotels:check Bandung` to verify the key and see coverage.
+4. Open `/hotels`.
+
+Server setup: [docs/deploy.md](docs/deploy.md).
 
 Without a key the page says the search is not active. Provider rules the code follows: no public price below `suggestedSellingPrice`, and `package` rates are hidden.

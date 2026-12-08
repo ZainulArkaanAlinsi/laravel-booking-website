@@ -7,6 +7,7 @@
 @section('content')
     <div class="wrap page-head">
         <h1 class="h-page">Hotel di Indonesia</h1>
+        @include('hotels.demo-note')
         @include('hotels.form', ['action' => '/hotels', 'button' => 'Cari hotel'])
     </div>
 

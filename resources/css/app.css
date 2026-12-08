@@ -1097,3 +1097,5 @@ fieldset.ios-row > .form-label + * { margin-left: auto; }
 /* Hotel photo strip: plain photos, no caption shade. */
 ul.rail span.poster::after { content: none; }
 ul.rail span.poster { display: block; aspect-ratio: 4 / 3; }
+
+.demo-note { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--cream); font-size: 0.85rem; font-weight: 600; }

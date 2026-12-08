@@ -6,6 +6,7 @@
 
 @section('content')
     <div class="wrap page-head">
+        @include('hotels.demo-note')
         <h1 class="h-page mb-1">{{ $hotel['name'] ?? 'Hotel' }}</h1>
         <p class="lead-muted mb-0">{{ collect([$hotel['address'] ?? null, $hotel['city'] ?? null])->filter()->implode(', ') }}</p>
     </div>

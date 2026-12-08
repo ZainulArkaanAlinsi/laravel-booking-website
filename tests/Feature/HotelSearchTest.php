@@ -117,6 +117,23 @@ class HotelSearchTest extends TestCase
         $this->get('/hotels?' . $this->query())->assertOk()->assertSee('sedang tidak bisa diambil');
     }
 
+    public function test_check_command_reports_coverage_without_printing_the_key(): void
+    {
+        $this->fakeProvider([['rates' => [$this->rate(500000)]]]);
+
+        $this->artisan('hotels:check', ['city' => 'Bandung'])
+            ->expectsOutputToContain('Cities in Indonesia: 1')
+            ->doesntExpectOutputToContain('sandbox_test')
+            ->assertExitCode(0);
+    }
+
+    public function test_check_command_fails_without_a_key(): void
+    {
+        config(['services.liteapi.key' => null]);
+
+        $this->artisan('hotels:check')->assertExitCode(1);
+    }
+
     public function test_without_a_key_nothing_is_called(): void
     {
         config(['services.liteapi.key' => null]);
