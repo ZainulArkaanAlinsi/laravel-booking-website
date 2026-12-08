@@ -3,8 +3,8 @@
 @section('title', 'Masuk')
 
 @section('content')
+    @include('art.banner', ['title' => 'Masuk', 'sub' => 'Lanjutkan cari kamar', 'motif' => 'temple', 'colour' => '#c2410c', 'width' => 'wrap--narrow'])
     <div class="wrap--narrow head">
-        <h1 class="title mb-4">Masuk</h1>
         <form action="/login" method="post">
             @csrf
             <div class="group mb-3">

@@ -4,10 +4,17 @@
 
 @section('content')
     <div class="wrap--narrow block">
+        @if ($booking->status === 'CONFIRMED')
+            <div class="done no-print">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="m19 33 9 9 18-19"/></svg>
+                <h2>Pesanan siap</h2>
+            </div>
+        @endif
         <p class="note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Voucher simulasi untuk proyek portofolio. Bukan bukti pembayaran dan tidak berlaku di hotel.</p>
 
         <article class="voucher">
-            <div>
+            <div class="voucher__top">
+                @include('art.scene', ['motif' => 'sea'])
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     @include('brand.logo')
                     <span class="status status--{{ $booking->status }}">{{ \App\Models\HotelBooking::LABELS[$booking->status] ?? $booking->status }}</span>

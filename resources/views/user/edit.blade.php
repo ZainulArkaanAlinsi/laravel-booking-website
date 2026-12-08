@@ -3,7 +3,8 @@
 @section('title', 'Foto profil')
 
 @section('content')
-    <div class="wrap--narrow head text-center">
+    <div class="cover">@include('art.scene', ['motif' => 'mountain'])</div>
+    <div class="wrap--narrow identity text-center">
         @include('user.avatar', ['user' => $user])
         <h1 class="subtitle mt-3">Foto profil</h1>
     </div>

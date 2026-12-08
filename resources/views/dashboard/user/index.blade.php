@@ -3,8 +3,8 @@
 @section('title', 'Pengguna')
 
 @section('content')
-    <div class="wrap head">
-        <h1 class="title mb-3">Pengguna</h1>
+    @include('art.banner', ['title' => 'Pengguna', 'sub' => $users->total() . ' akun tamu', 'motif' => 'city', 'colour' => '#1f2a44'])
+    <div class="wrap pt-3 pb-2">
         <div class="d-flex flex-wrap justify-content-between gap-2">
             <nav class="segmented" aria-label="Menu admin">
                 <a href="/dashboard">Pesanan</a>
@@ -21,7 +21,7 @@
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td>{{ $user->Customer->name ?? '-' }}</td>
+                            <td><span class="initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->Customer->name ?? $user->username, 0, 1)) }}</span>{{ $user->Customer->name ?? '-' }}</td>
                             <td>{{ $user->username }}</td>
                             <td>{{ $user->email ?? '-' }}</td>
                             <td class="text-end">

@@ -3,19 +3,20 @@
 @section('title', 'Konfirmasi pesanan')
 
 @section('content')
-    <div class="wrap head">
-        <h1 class="title mb-3">Konfirmasi pesanan</h1>
+    @include('art.banner', ['title' => 'Konfirmasi pesanan', 'sub' => 'Tinggal satu langkah lagi', 'motif' => 'sea', 'colour' => '#c2410c'])
+    <div class="wrap pt-3">
+        @include('hotels.steps', ['step' => 2])
         @include('hotels.demo-note')
     </div>
 
     <div class="wrap block two">
         <form action="/hotel-book" method="POST" data-loading="Memproses…">
             @csrf
-            <h2 class="subtitle">Data tamu</h2>
+            <h2 class="subtitle"><i class="bi bi-person-vcard head-icon" aria-hidden="true"></i>Data tamu</h2>
             <div class="group mb-4">
                 @foreach ([
                     ['first_name', 'Nama depan', 'text', 'given-name', \Illuminate\Support\Str::before($user->Customer->name ?? '', ' ')],
-                    ['last_name', 'Nama belakang', 'text', 'family-name', \Illuminate\Support\Str::after($user->Customer->name ?? '', ' ')],
+                    ['last_name', 'Nama belakang', 'text', 'family-name', trim(strstr($user->Customer->name ?? '', ' ') ?: '')],
                     ['email', 'Email', 'email', 'email', $user->email],
                     ['phone', 'Telepon', 'tel', 'tel', $user->telp],
                 ] as [$field, $label, $type, $auto, $value])
@@ -47,7 +48,9 @@
             <button type="submit" class="btn btn-primary w-100">Bayar &amp; pesan (simulasi)</button>
         </form>
 
-        <aside class="card-flat">
+        <aside class="summary">
+            @include('art.scene', ['motif' => 'city'])
+            <div class="summary__body">
             <h2 class="subtitle mb-1">{{ $checkout['hotel_name'] }}</h2>
             <p class="muted small">{{ $checkout['hotel_address'] }}</p>
             <p class="mb-2 fw-bold">{{ $checkout['room_name'] }}</p>
@@ -56,7 +59,7 @@
                 {{ \Carbon\Carbon::parse($checkout['check_out'])->locale('id')->isoFormat('D MMM Y') }},
                 {{ $checkout['adults'] }} dewasa
             </p>
-            <p class="price mb-1">Rp {{ number_format($checkout['price'], 0, ',', '.') }}</p>
+            <p class="summary__total"><small>Total (simulasi)</small>Rp {{ number_format($checkout['price'], 0, ',', '.') }}</p>
             @if ($extras > 0)
                 <p class="small">+ Rp {{ number_format($extras, 0, ',', '.') }} dibayar terpisah</p>
             @endif
@@ -66,6 +69,7 @@
                     {{ $priceChanged ? 'Harga berubah sejak pencarian.' : '' }} {{ $termsChanged ? 'Ketentuan berubah.' : '' }} Periksa lagi sebelum memesan.
                 </div>
             @endif
+            </div>
         </aside>
     </div>
 @endsection

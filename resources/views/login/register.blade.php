@@ -3,8 +3,8 @@
 @section('title', 'Daftar')
 
 @section('content')
+    @include('art.banner', ['title' => 'Buat akun', 'sub' => 'Gratis, buat simpan pesananmu', 'motif' => 'temple', 'colour' => '#c2410c', 'width' => 'wrap--narrow'])
     <div class="wrap--narrow head">
-        <h1 class="title mb-4">Buat akun</h1>
         <form action="/register" method="post">
             @csrf
             <div class="group mb-3">

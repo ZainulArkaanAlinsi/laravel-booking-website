@@ -3,13 +3,17 @@
 @section('title', 'Pesanan saya')
 
 @section('content')
-    <div class="wrap--narrow head">
-        <h1 class="title">Pesanan saya</h1>
-    </div>
+    @include('art.banner', ['title' => 'Pesanan saya', 'sub' => $bookings->total() . ' pesanan (mode uji)', 'motif' => 'temple', 'colour' => '#9a3412', 'width' => 'wrap--narrow'])
 
-    <div class="wrap--narrow block d-grid gap-3">
+    <div class="wrap--narrow block d-grid gap-3 pt-4">
         @forelse ($bookings as $b)
-            <article class="card-flat">
+            <article class="trip reveal trip--{{ $b->status }}">
+                <div class="trip__date" aria-hidden="true">
+                    <strong>{{ $b->check_in->format('d') }}</strong>
+                    <span>{{ $b->check_in->locale('id')->isoFormat('MMM') }}</span>
+                    <small>{{ (int) $b->check_in->diffInDays($b->check_out) }} malam</small>
+                </div>
+                <div class="trip__body">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                     <p class="muted small mb-1">{{ $b->check_in->locale('id')->isoFormat('D MMM') }} – {{ $b->check_out->locale('id')->isoFormat('D MMM Y') }}</p>
                     <span class="status status--{{ $b->status }}">{{ \App\Models\HotelBooking::LABELS[$b->status] ?? $b->status }}</span>
@@ -32,9 +36,11 @@
                         </form>
                     @endif
                 </div>
+                </div>
             </article>
         @empty
-            <div class="card-flat">
+            <div class="card-flat text-center">
+                <div class="empty-art">@include('art.scene', ['motif' => 'sea'])</div>
                 <h2 class="subtitle">Belum ada pesanan</h2>
                 <p class="muted">Cari hotel, pilih kamar, lalu pesan. Pesanan muncul di sini.</p>
                 <a class="btn btn-primary" href="/hotels">Cari hotel</a>
