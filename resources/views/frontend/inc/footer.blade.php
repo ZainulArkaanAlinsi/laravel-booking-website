@@ -24,6 +24,7 @@
                 </ul>
             </div>
         </div>
+        <p class="footer-mark" aria-hidden="true">{{ config('hotel.name') }}</p>
         <p class="footer-note mb-0">&copy; {{ date('Y') }} Time Finally Project.</p>
     </div>
 </footer>

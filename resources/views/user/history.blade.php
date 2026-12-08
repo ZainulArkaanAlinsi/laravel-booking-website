@@ -12,13 +12,13 @@
 
     <div class="wrap pb-5">
         @forelse ($his as $h)
-            <article class="panel mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
+            <article class="ticket {{ in_array($h->status, ['Expired', 'Cancelled']) ? 'ticket--off' : '' }}">
+                <div class="ticket__main">
                     <p class="eyebrow mb-1">{{ $h->created_at?->locale('id')->isoFormat('D MMMM Y, HH.mm') }}</p>
                     <h2 class="h4 mb-1">Invoice {{ $h->invoice }}</h2>
                     <p class="price">Rp {{ number_format($h->price, 0, ',', '.') }}</p>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="ticket__stub">
                     @if ($h->status == 'Expired')
                         <span class="status status--wait">Kedaluwarsa</span>
                         <a class="btn btn-line" href="/rooms">Pesan lagi</a>

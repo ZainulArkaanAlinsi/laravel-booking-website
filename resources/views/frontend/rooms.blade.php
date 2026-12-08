@@ -29,7 +29,7 @@
     </div>
 
     <div class="wrap pb-5">
-        <div class="tile-grid">
+        <div class="result-list">
             @forelse ($rooms as $r)
                 <article class="room-tile">
                     <div class="frame">

@@ -62,3 +62,39 @@ if (tabbar) {
     // Keyboard users always see the labels.
     tabbar.addEventListener('focusin', () => tabbar.classList.remove('is-compact'));
 }
+
+// Landing page room rail arrows.
+const rail = document.querySelector('.rail');
+document.querySelectorAll('[data-rail]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const card = rail.querySelector('li');
+        rail.scrollBy({ left: Number(button.dataset.rail) * (card.offsetWidth + 16), behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+});
+
+// Gallery: thumbnails swap the large photo.
+const photo = document.querySelector('#viewer-photo');
+document.querySelectorAll('[data-photo]').forEach((button, _, all) => {
+    button.addEventListener('click', () => {
+        const swap = () => {
+            photo.src = button.dataset.photo;
+            photo.alt = button.dataset.caption;
+            document.querySelector('#viewer-caption').textContent = button.dataset.caption;
+            all.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        };
+        if (document.startViewTransition && !reduceMotion) document.startViewTransition(swap);
+        else swap();
+    });
+});
+
+// Search buttons show how many nights are selected.
+document.querySelectorAll('.booking-bar').forEach((form) => {
+    const button = form.querySelector('[type="submit"]');
+    const label = button.textContent.trim();
+    const update = () => {
+        const nights = Math.round((new Date(form.elements.to.value) - new Date(form.elements.from.value)) / 86400000);
+        button.textContent = nights > 0 ? `${label} · ${nights} malam` : label;
+    };
+    form.addEventListener('change', update);
+    update();
+});

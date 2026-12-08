@@ -73,9 +73,13 @@
 
             <aside class="panel" aria-label="Harga dan pemesanan">
                 <p class="price mb-3">Rp {{ number_format($room->price, 0, ',', '.') }} <small>/ malam</small></p>
-                <ul class="meta-list mb-4">
+                @php
+                    $icons = ['kamar mandi' => 'droplet', 'ruang' => 'door-open', 'balkon' => 'sun', 'sofa' => 'lamp', 'wifi' => 'wifi', 'televisi' => 'tv', 'ac' => 'snow', 'pemanas' => 'thermometer-half'];
+                @endphp
+                <ul class="spec-grid">
                     @foreach (array_merge($room->layout_list, $room->amenity_list) as $item)
-                        <li>{{ $item }}</li>
+                        @php $icon = collect($icons)->first(fn ($value, $word) => preg_match('/\b' . $word . '/i', $item)) ?? 'check2-circle'; @endphp
+                        <li><i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ $item }}</li>
                     @endforeach
                 </ul>
 

@@ -45,3 +45,18 @@ The invoice page still carries its own inline styles.
 - The tab bar shrinks to icons while scrolling down. Dialogs are bottom sheets below 992px.
 - Below 992px headings use the system font in bold; the serif stays for the wordmark and desktop.
 - Spring easing `--spring`; page cross-fade via `@view-transition`. Reduced motion and reduced transparency are honoured.
+
+## Section identities
+
+Every section has its own composition. Do not reuse one card pattern across them.
+
+| Place | Pattern |
+|---|---|
+| Landing rooms | Horizontal poster rail |
+| Facilities | Bento grid |
+| Gallery | Large photo with thumbnail strip |
+| Location | Map with floating place card |
+| Contact page | Grouped list |
+| Booking history | Ticket stubs |
+| Search results | Compact rows |
+| Room specs | Icon widgets |

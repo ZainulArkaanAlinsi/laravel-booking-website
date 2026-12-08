@@ -16,13 +16,25 @@
                 <iframe class="w-100 h-100 border-0" title="Peta lokasi hotel" src="{{ config('hotel.map_embed') }}"
                     loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
-            <div class="panel">
-                <p class="eyebrow">Alamat</p>
-                <p>{{ config('hotel.address') }}</p>
-                <p class="eyebrow">Telepon</p>
-                <p><a href="tel:{{ preg_replace('/[^+0-9]/', '', config('hotel.phone')) }}">{{ config('hotel.phone') }}</a></p>
-                <p class="eyebrow">Email</p>
-                <p class="mb-0"><a href="mailto:{{ config('hotel.email') }}">{{ config('hotel.email') }}</a></p>
+            <div>
+                <ul class="settings-list">
+                    <li>
+                        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                        <span><small>Alamat</small>{{ config('hotel.address') }}</span>
+                    </li>
+                    <li>
+                        <a href="tel:{{ preg_replace('/[^+0-9]/', '', config('hotel.phone')) }}">
+                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                            <span><small>Telepon</small>{{ config('hotel.phone') }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:{{ config('hotel.email') }}">
+                            <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+                            <span><small>Email</small>{{ config('hotel.email') }}</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
     </div>
