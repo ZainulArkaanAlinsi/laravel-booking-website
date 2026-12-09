@@ -13,7 +13,7 @@
         <form class="lodge-search" action="/penginapan" method="GET" role="search">
             <div class="group">
                 <div class="row-field">
-                    <label for="place">Kota atau daerah</label>
+                    <label for="place">Daerah</label>
                     <input class="form-control" id="place" name="place" list="places" value="{{ $filters['place'] ?? '' }}" placeholder="Mis. Ubud, Toba, Raja Ampat" autocomplete="off">
                 </div>
                 <div class="row-field">
