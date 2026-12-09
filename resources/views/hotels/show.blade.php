@@ -73,12 +73,17 @@
             @elseif ($offers)
                 <h2 class="subtitle">Pilihan kamar</h2>
                 @include('hotels.demo-note')
+                <div class="offers">
                 @foreach ($offers as $offer)
                     <article class="card-flat offer">
                         <div>
                             <h3>{{ $offer['name'] }}</h3>
-                            <p class="muted small mb-0">{{ $offer['board'] }}</p>
-                            <p class="small mb-0">{{ $offer['refundable'] ? 'Bisa dibatalkan sesuai ketentuan' : 'Tidak bisa direfund' }}</p>
+                            <p class="offer__tags mb-0">
+                                @if ($offer['board'])
+                                    <span><i class="bi bi-cup-hot" aria-hidden="true"></i> {{ $offer['board'] }}</span>
+                                @endif
+                                <span class="{{ $offer['refundable'] ? 'is-ok' : '' }}"><i class="bi bi-{{ $offer['refundable'] ? 'arrow-counterclockwise' : 'lock' }}" aria-hidden="true"></i> {{ $offer['refundable'] ? 'Bisa dibatalkan sesuai ketentuan' : 'Tidak bisa direfund' }}</span>
+                            </p>
                         </div>
                         <div class="offer__buy">
                             <p class="price mb-0">Rp {{ number_format($offer['price'], 0, ',', '.') }}</p>
@@ -96,6 +101,7 @@
                         </div>
                     </article>
                 @endforeach
+                </div>
             @endif
         </div>
 
