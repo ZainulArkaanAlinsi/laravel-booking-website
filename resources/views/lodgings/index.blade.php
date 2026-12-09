@@ -2,6 +2,11 @@
 
 @section('title', ! empty($filters['place']) ? 'Penginapan di ' . $filters['place'] : 'Direktori penginapan')
 
+@section('head')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@endsection
+
 @section('content')
     @include('art.banner', [
         'title' => ! empty($filters['place']) ? 'Penginapan di ' . ucwords($filters['place']) : 'Direktori penginapan',
@@ -53,6 +58,8 @@
                     <p class="muted mb-0">Coba nama kota atau kabupaten lain, atau kosongkan nama.</p>
                 </div>
             @else
+                @php($points = $lodgings->getCollection()->map(fn ($l) => [round($l->lat, 5), round($l->lon, 5), $l->name, $l->kindLabel(), $l->mapUrl()])->values())
+                <div class="lodge-map" id="lodge-map" data-points="{{ $points->toJson() }}" role="region" aria-label="Peta penginapan di halaman ini"></div>
                 <div class="lodges">
                     @foreach ($lodgings as $lodging)
                         @include('lodgings.card')

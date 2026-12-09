@@ -77,6 +77,7 @@ class ImportLodgings extends Command
         fclose($handle);
         Cache::forget('lodgings.total');
         Cache::forget('lodgings.places');
+        Cache::forget('lodgings.overview');
         $this->info("Loaded {$loaded} lodgings, skipped {$skipped} invalid rows.");
 
         return self::SUCCESS;

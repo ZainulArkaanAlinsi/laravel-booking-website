@@ -37,6 +37,7 @@ class HotelSearchController extends Controller
             'configured' => $api->configured(),
             'popular' => self::POPULAR,
             'lodgingTotal' => Cache::remember('lodgings.total', now()->addHour(), fn () => Lodging::count()),
+            'overview' => Lodging::overview(),
             'stay' => ['from' => today()->addDays(14)->toDateString(), 'to' => today()->addDays(15)->toDateString(), 'adults' => 2],
         ]);
     }

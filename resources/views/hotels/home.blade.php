@@ -55,6 +55,15 @@
         </nav>
     @endif
 
+    @if ($lodgingTotal)
+    <section class="wrap stats-band" aria-label="Angka Booking Aja">
+        <div><strong>{{ number_format($lodgingTotal, 0, ',', '.') }}</strong><span>penginapan tercatat</span></div>
+        <div><strong>{{ number_format($overview['places'], 0, ',', '.') }}</strong><span>kota dan daerah</span></div>
+        <div><strong>{{ count(\App\Models\Lodging::KINDS) }}</strong><span>jenis penginapan</span></div>
+        <div><strong>{{ count(\App\Models\Lodging::REGIONS) }}</strong><span>gugus pulau besar</span></div>
+    </section>
+    @endif
+
     <section class="wrap block" aria-labelledby="popular-title">
         <h2 class="subtitle mb-1" id="popular-title">Tujuan populer</h2>
         <p class="muted small">Harga untuk 1 malam, dua minggu lagi, 2 dewasa.</p>
@@ -93,16 +102,67 @@
     @endif
 
     @if ($lodgingTotal)
-        <section class="wrap block" aria-labelledby="dir-title">
-            <a class="dir-cta motif reveal" href="/penginapan">
-                <span>
-                    <strong id="dir-title">{{ number_format($lodgingTotal, 0, ',', '.') }} penginapan se-Indonesia</strong>
-                    <small>Hotel, resor, vila, homestay, sampai hostel. Cari per kota atau kabupaten.</small>
-                </span>
-                <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
-            </a>
+        <section class="wrap block" aria-labelledby="islands-title">
+            <div class="tools">
+                <div>
+                    <h2 class="subtitle mb-1" id="islands-title">Jelajah Nusantara</h2>
+                    <p class="muted small mb-0">{{ number_format($lodgingTotal, 0, ',', '.') }} penginapan se-Indonesia per gugus pulau, dari direktori OpenStreetMap.</p>
+                </div>
+                <a class="see-all" href="/penginapan">Lihat direktori <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </div>
+            <ul class="islands">
+                @foreach (\App\Models\Lodging::REGIONS as $key => [$name, $colour, $motif])
+                    @php($region = $overview['regions'][$key])
+                    <li class="island motif reveal" style="--c: {{ $colour }}">
+                        @include('art.scene', ['motif' => $motif])
+                        <div class="island__body">
+                            <h3>{{ $name }}</h3>
+                            <p><strong>{{ number_format($region['total'], 0, ',', '.') }}</strong> penginapan</p>
+                            <div class="island__places">
+                                @foreach ($region['places'] as $place => $count)
+                                    <a href="/penginapan?place={{ urlencode($place) }}">{{ $place }} <span>{{ number_format($count, 0, ',', '.') }}</span></a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <section class="wrap block" aria-labelledby="kinds-title">
+            <h2 class="subtitle" id="kinds-title">Mau menginap di mana?</h2>
+            @php($kindIcons = ['hotel' => 'buildings', 'resort' => 'sun', 'guest_house' => 'house-heart', 'chalet' => 'tree', 'apartment' => 'building', 'hostel' => 'backpack', 'motel' => 'car-front'])
+            <ul class="kinds">
+                @foreach (\App\Models\Lodging::KINDS as $kind => $label)
+                    <li class="reveal">
+                        <a href="/penginapan?kind={{ $kind }}">
+                            <i class="bi bi-{{ $kindIcons[$kind] ?? 'house' }}" aria-hidden="true"></i>
+                            <strong>{{ $label }}</strong>
+                            <span>{{ number_format($overview['kinds'][$kind] ?? 0, 0, ',', '.') }} tempat</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <section class="wrap block" aria-labelledby="top-title">
+            <h2 class="subtitle" id="top-title">Daerah dengan penginapan terbanyak</h2>
+            <ol class="top-places">
+                @foreach ($overview['top'] as $place => $count)
+                    <li><a href="/penginapan?place={{ urlencode($place) }}"><b>{{ $loop->iteration }}</b><span>{{ $place }}</span><small>{{ number_format($count, 0, ',', '.') }}</small></a></li>
+                @endforeach
+            </ol>
         </section>
     @endif
+
+    <section class="wrap block" aria-labelledby="steps-title">
+        <h2 class="subtitle" id="steps-title">Pesan dalam tiga langkah</h2>
+        <ol class="howto">
+            <li class="reveal"><i class="bi bi-search" aria-hidden="true"></i><strong>Cari</strong><span>Ketik kota, pulau, atau julukannya. Pilih tanggal dan jumlah tamu.</span></li>
+            <li class="reveal"><i class="bi bi-door-open" aria-hidden="true"></i><strong>Pilih kamar</strong><span>Bandingkan foto, fasilitas, sarapan, dan aturan pembatalan.</span></li>
+            <li class="reveal"><i class="bi bi-ticket-perforated" aria-hidden="true"></i><strong>Terima voucher</strong><span>Bayar dengan cara simulasi, voucher langsung muncul dan bisa dicetak.</span></li>
+        </ol>
+    </section>
 
     <section class="wrap block" aria-labelledby="how-title">
         <div class="truth motif reveal">

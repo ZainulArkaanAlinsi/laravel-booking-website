@@ -155,3 +155,36 @@ if (tabbar) {
     }, { passive: true });
     tabbar.addEventListener('focusin', () => tabbar.classList.remove('is-compact'));
 }
+
+// Directory map: one pin per lodging on the current page. Leaflet loads only on that page.
+const lodgeMap = document.querySelector('#lodge-map');
+if (lodgeMap && window.L) {
+    const points = JSON.parse(lodgeMap.dataset.points || '[]');
+    const map = window.L.map(lodgeMap, { scrollWheelZoom: false, tap: true });
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const pin = window.L.divIcon({ className: 'pin', html: '<span></span>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] });
+    const bounds = [];
+    points.forEach(([lat, lon, name, kind, url]) => {
+        // Built with text nodes: names come from OpenStreetMap and are not trusted as HTML.
+        const card = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = name;
+        const meta = document.createElement('small');
+        meta.textContent = kind;
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Buka di OpenStreetMap';
+        card.append(title, meta, link);
+        window.L.marker([lat, lon], { icon: pin, title: name }).bindPopup(card).addTo(map);
+        bounds.push([lat, lon]);
+    });
+
+    if (bounds.length) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
+    else map.setView([-2.5, 118], 4);
+}

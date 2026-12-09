@@ -111,6 +111,48 @@ class LodgingDirectoryTest extends TestCase
             ->assertSee('Lihat semua 2');
     }
 
+    public function test_home_groups_lodgings_by_island_and_kind(): void
+    {
+        $this->artisan('lodgings:import', ['path' => $this->file]);
+
+        $overview = Lodging::overview();
+        $this->assertSame(3, $overview['regions']['bali-nusa']['total']);
+        $this->assertSame(['Ubud' => 2, 'Kuta' => 1], $overview['regions']['bali-nusa']['places']);
+        $this->assertSame(0, $overview['regions']['sumatera']['total']);
+        $this->assertSame(2, $overview['places']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Jelajah Nusantara')
+            ->assertSee('/penginapan?place=Ubud', false)
+            ->assertSee('/penginapan?kind=resort', false);
+    }
+
+    public function test_island_groups_follow_well_known_places(): void
+    {
+        foreach ([
+            'sumatera' => [[3.59, 98.67], [1.13, 104.05], [-2.99, 104.76]],      // Medan, Batam, Palembang
+            'jawa' => [[-6.2, 106.82], [-7.8, 110.36], [-7.25, 112.75]],          // Jakarta, Yogyakarta, Surabaya
+            'bali-nusa' => [[-8.65, 115.22], [-8.58, 116.1], [-10.17, 123.6]],    // Denpasar, Mataram, Kupang
+            'kalimantan' => [[-1.24, 116.85], [-0.03, 109.33], [3.3, 117.63]],    // Balikpapan, Pontianak, Tarakan
+            'sulawesi' => [[-5.14, 119.43], [1.47, 124.84], [-0.9, 119.87]],      // Makassar, Manado, Palu
+            'maluku-papua' => [[-3.7, 128.18], [-0.86, 131.25], [-2.53, 140.72]], // Ambon, Sorong, Jayapura
+        ] as $region => $points) {
+            foreach ($points as [$lat, $lon]) {
+                $this->assertSame($region, Lodging::regionOf($lat, $lon), "$lat,$lon");
+            }
+        }
+    }
+
+    public function test_directory_map_gets_the_page_lodgings_as_data(): void
+    {
+        $this->artisan('lodgings:import', ['path' => $this->file]);
+
+        $this->get('/penginapan?place=Ubud')->assertOk()
+            ->assertSee('id="lodge-map"', false)
+            ->assertSee('-8.5069', false)
+            ->assertSee('Rumah Tenun, Homestay');
+    }
+
     public function test_case_study_and_identity_render(): void
     {
         $this->get('/studi-kasus')->assertOk()->assertSee('Studi kasus Booking Aja')->assertSee('Use case');
