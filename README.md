@@ -5,8 +5,16 @@
 <h1 align="center">Booking Aja</h1>
 
 <p align="center">
-  A hotel booking app for Indonesia: search real hotels, book in sandbox mode, pay in a simulation.<br>
-  Mobile-first, with an iOS-like interface. Built as a portfolio project.
+  <b>Nginep di mana aja, pesan di Booking Aja.</b><br>
+  A lodging marketplace for Indonesia: real hotels and rates, sandbox bookings, simulated payment,<br>
+  and a directory of 18,781 places to stay from Sabang to Merauke.
+</p>
+
+<p align="center">
+  <a href="https://booking-aja-evo6.onrender.com"><b>Live demo</b></a> ·
+  <a href="https://booking-aja-evo6.onrender.com/studi-kasus">Case study</a> ·
+  <a href="docs/use-cases.md">Use cases</a> ·
+  <a href="docs/deploy.md">Deployment</a>
 </p>
 
 <p align="center">
@@ -14,11 +22,35 @@
   <img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12">
   <img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.2+">
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white" alt="Bootstrap 5.3">
+  <img src="https://img.shields.io/badge/Docker-Render-46E3B7?logo=render&logoColor=white" alt="Deployed on Render">
 </p>
 
 ![Home page on desktop](docs/screenshots/home-desktop.jpg)
 
-> The interface is in Indonesian. This is not a travel agency: no room is really reserved and no money is taken.
+> [!NOTE]
+> The interface is in Indonesian. This is a portfolio project, not a travel agency: no room is really reserved and no money is taken.
+> The demo runs on a free server that sleeps when idle, so the first visit can take about a minute.
+
+## Try it
+
+1. Open **https://booking-aja-evo6.onrender.com** on a phone or a desktop browser.
+2. Search a city, an island or a nickname, for example `Bali`, `Jogja` or `Bandung`.
+3. Open a hotel, pick a room, then create an account under **Masuk** to book.
+4. Choose a payment method (simulated), get a voucher, and cancel it from **Pesanan**.
+5. Browse every kind of lodging in Indonesia under **Direktori**, for example [Ubud](https://booking-aja-evo6.onrender.com/penginapan?place=Ubud) or [Karimunjawa](https://booking-aja-evo6.onrender.com/penginapan?place=Karimunjawa).
+
+Accounts and bookings on the demo server are wiped whenever it restarts.
+
+## Highlights
+
+| | |
+|---|---|
+| **Real hotel data** | Names, photos, facilities, rates and availability from [LiteAPI](https://docs.liteapi.travel) (Nuitee), in sandbox mode. |
+| **Full booking flow** | Search, compare rooms, prebook, guest details, simulated payment, voucher, cancellation. |
+| **Every kind of lodging** | A directory of 18,781 hotels, resorts, villas, homestays, hostels, apartments and motels from OpenStreetMap. |
+| **Nusantara identity** | Kawung batik motif, songket gold thread, tenun divider, a batik colour palette and city nicknames such as *Paris van Java*. |
+| **Feels like an iPhone app** | Frosted glass tab bar and header, grouped forms, segmented controls, bottom sheets, filled icons for the current tab. |
+| **Every screen size** | Checked from 320 px phones to 1920 px monitors; wide screens get a wider layout instead of a narrow column. |
 
 ## Screenshots
 
@@ -29,11 +61,11 @@
 | <img src="docs/screenshots/checkout.jpg" width="250" alt="Checkout with simulated payment"> | <img src="docs/screenshots/voucher.jpg" width="250" alt="Booking voucher"> | <img src="docs/screenshots/bookings.jpg" width="250" alt="Booking history"> |
 
 <details>
-<summary><b>Desktop: destinations, results and admin dashboard</b></summary>
+<summary><b>Desktop: results, destinations and admin dashboard</b></summary>
 <br>
 
-![Illustrated destinations](docs/screenshots/destinations.jpg)
 ![Search results on desktop](docs/screenshots/results-desktop.jpg)
+![Illustrated destinations](docs/screenshots/destinations.jpg)
 ![Admin dashboard](docs/screenshots/dashboard.jpg)
 
 </details>
@@ -44,29 +76,42 @@ Screenshots show the sandbox environment. Hotel names and photos come from the d
 
 **Guests**
 
-- Search by city, area or island, including Bali, Lombok and common city nicknames.
+- Search by city, area or island, including Bali, Lombok and common nicknames such as Jogja.
 - Sort by price or rating; filter by name, maximum price and stars.
-- Hotel page with a photo viewer, rooms, check-in times, facilities, contact details when available and a map.
+- Hotel page with a photo viewer, rooms, check-in times, facilities, contact details and a map.
 - Book, choose a simulated payment method, print a voucher, cancel.
 - Account page with profile photo and booking history.
+- Lodging directory by place, type and name, with a map link, phone and website when known.
 
 **Admin**
 
 - All bookings with status, totals and confirmation rate.
-- Guest account management.
+- Guest account management. Admins cannot delete other admins.
+
+The eight use cases and the tests that cover each one are listed in [`docs/use-cases.md`](docs/use-cases.md). The reasoning behind the product is on the [case study page](https://booking-aja-evo6.onrender.com/studi-kasus).
 
 ## What is real and what is simulated
 
-| Part | Status |
-|---|---|
-| Hotel names, addresses, photos, facilities | Real data from [LiteAPI](https://docs.nuitee.com) (Nuitee) |
-| Rates and availability | From the provider's **sandbox** |
-| Booking and cancellation | Sent to the sandbox; no room is reserved |
-| Payment | Always simulated; no card or account numbers are asked for |
+| Part | Source | Status |
+|---|---|---|
+| Hotel names, addresses, photos, facilities | LiteAPI | Real data |
+| Rates and availability | LiteAPI sandbox | Test rates |
+| Booking and cancellation | LiteAPI sandbox | Sent to the provider; no room is reserved |
+| Payment | This app | Always simulated; no card or account number is asked for |
+| Lodging directory | OpenStreetMap snapshot | Real data; no prices, not bookable |
 
 Booking is switched off for any key that is not a sandbox key, because there is no real payment.
 
 ## How it works
+
+```mermaid
+flowchart LR
+    Browser --> Laravel["Laravel 12 · Blade"]
+    Laravel --> LiteAPI["LiteAPI<br>rates and sandbox bookings"]
+    Laravel --> SQLite["SQLite<br>accounts, bookings, directory"]
+    OSM["OpenStreetMap extract"] -. "scripts/osm_lodgings.py" .-> Snapshot["lodgings.csv.gz"]
+    Snapshot -. "php artisan lodgings:import" .-> SQLite
+```
 
 ```mermaid
 flowchart LR
@@ -80,19 +125,27 @@ flowchart LR
 
 Engineering decisions worth a look:
 
-- **The browser cannot set the price.** It only sends a random key; hotel, dates and offer come from the server cache.
+- **The browser cannot set the price.** It only sends a random 40-character key; hotel, dates and offer come from the server cache.
+- **The price never drops at checkout.** Search and checkout both respect the provider's minimum selling price, and checkout never charges below the price the guest saw.
 - **Repeat submits are guarded.** The book route is locked per session and every booking has its own client reference.
 - **Unclear results are not guessed.** If the provider fails during booking, the booking is marked unknown and can be checked again.
 - **A slow provider does not block the home page.** The hotel rail loads after the page.
 - **Provider text is escaped** and shown as plain text.
+- **No lodging is dropped from the directory.** Each place gets the nearest city or town, then its address, then the nearest village or island.
 
 ## Tech stack
 
-Laravel 12, Blade, Bootstrap 5.3, Vite, plain JavaScript, SQLite or MySQL, PHPUnit and GitHub Actions. The logo and destination illustrations are hand-written SVG.
+| Layer | Tools |
+|---|---|
+| Back end | Laravel 12, PHP 8.2+ (8.4 in Docker), SQLite or MySQL |
+| Front end | Blade, Bootstrap 5.3, Vite, plain JavaScript, hand-drawn SVG illustrations |
+| Data | LiteAPI v3, OpenStreetMap via Geofabrik and pyosmium |
+| Quality | PHPUnit, GitHub Actions on every push |
+| Hosting | Docker (Apache), Render free plan, Singapore region |
 
 ## Getting started
 
-You need PHP 8.2 or newer with Composer, Node.js with npm, SQLite or MySQL, and a LiteAPI **sandbox** key.
+You need PHP 8.2 or newer with Composer, Node.js with npm, SQLite or MySQL, and a LiteAPI **sandbox** key (create one in the [LiteAPI dashboard](https://dashboard.liteapi.travel)).
 
 ```bash
 git clone https://github.com/ZainulArkaanAlinsi/laravel-booking-website.git
@@ -113,8 +166,9 @@ Then:
 
 ```bash
 php artisan migrate --seed
+php artisan lodgings:import          # loads the lodging directory
 php artisan storage:link
-php artisan hotels:check Bandung   # verifies the key
+php artisan hotels:check Bandung     # verifies the key
 npm run build
 php artisan serve
 ```
@@ -128,7 +182,13 @@ Open http://127.0.0.1:8000.
 | Guest | `Customer` | `admin` |
 | Admin | `admin` | `admin` |
 
-These passwords are public. **Never run the seeder on a server other people can reach.** Never commit your API key or put it in front-end code.
+These passwords are public. **Never run the seeder on a server other people can reach.** Never commit your API key or put it in front-end code. The live demo has no seeded accounts; create your own.
+
+## Deployment
+
+The app ships as one Docker image. On start, [`docker/start.sh`](docker/start.sh) runs the migrations, loads the lodging directory when the table is empty and caches the configuration. [`render.yaml`](render.yaml) describes the Render service; every push to `main` deploys it.
+
+The only secret is `LITEAPI_KEY`, set in the Render dashboard and never in the repository. Details are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Tests
 
@@ -136,31 +196,36 @@ These passwords are public. **Never run the seeder on a server other people can 
 php vendor/bin/phpunit
 ```
 
-Every provider call is faked and tests use an in-memory SQLite database (`pdo_sqlite` and an `APP_KEY` are required). They cover search and filters, booking, cancellation, ownership checks, access control and account safety.
+42 tests. Every provider call is faked and tests use an in-memory SQLite database (`pdo_sqlite` and an `APP_KEY` are required). They cover search and filters, pricing, booking, cancellation, ownership checks, access control, account safety, the lodging directory and the deployment settings.
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
 | `app/Services/LiteApi.php` | Provider client: search, rates, prebook, book, cancel |
-| `app/Http/Controllers` | Search, booking, accounts and admin |
-| `app/Http/Middleware/EnsureUserIsAdmin.php` | Guards every `/dashboard` route |
+| `app/Http/Controllers` | Search, booking, directory, accounts and admin |
+| `app/Console/Commands/ImportLodgings.php` | Loads the directory snapshot |
+| `app/Models/Lodging.php` | Lodging types and helpers |
+| `scripts/osm_lodgings.py` | Builds the snapshot from an OpenStreetMap extract |
+| `database/data/lodgings.csv.gz` | Directory snapshot (ODbL) |
 | `resources/views` | Blade templates and SVG illustrations |
 | `resources/css/app.css` | Design tokens and styles |
 | `tests/Feature` | Feature tests |
+| [`docs/use-cases.md`](docs/use-cases.md) | Use cases mapped to tests |
 | [`docs/design/design-system.md`](docs/design/design-system.md) | Visual rules |
-| [`docs/deploy.md`](docs/deploy.md) | Server setup (not yet tried on a real server) |
+| [`docs/deploy.md`](docs/deploy.md) | Docker and Render setup |
 
 ## Known limitations
 
-- Not deployed yet, so there is no public demo.
-- No real payment.
-- Checked in desktop browsers at phone and desktop widths, not yet on a real phone.
+- No real payment, and rates come from the provider's sandbox, which can change between requests.
+- The directory has no prices or photos, and OpenStreetMap coverage is thinner in small towns.
+- On the free plan the server sleeps when idle, and demo accounts and bookings are lost on restart.
+- Checked in desktop browsers at phone, tablet and desktop widths, not yet on a real phone.
 
-## Note on older versions
+## Data and licences
 
-The project began as a single-hotel room booking system. Those features were removed; their database tables are left untouched.
+Hotel content and rates are provided by LiteAPI (Nuitee). The lodging directory is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database Licence; see [`database/data/README.md`](database/data/README.md).
 
 ## Author
 
-[Zainul Arkaan](https://github.com/ZainulArkaanAlinsi)
+Built by [Zainul Arkaan](https://github.com/ZainulArkaanAlinsi).
