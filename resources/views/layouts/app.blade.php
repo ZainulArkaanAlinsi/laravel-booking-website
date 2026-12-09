@@ -12,6 +12,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    {{-- Chrome and Edge load the next page while the finger is still on the link. --}}
+    <script type="speculationrules">
+    {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/logout", "/dashboard*", "/picks/*"]}}]}, "eagerness": "moderate"}]}
+    </script>
     @yield('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -21,11 +25,30 @@
         // [url, label, icon, filled icon when active, active]
         ['/', 'Cari', 'search', 'search', Request::is('/', 'hotels*', 'hotel-checkout')],
         ['/penginapan', 'Direktori', 'map', 'map-fill', Request::is('penginapan*')],
+        ['/disimpan', 'Disimpan', 'heart', 'heart-fill', Request::is('disimpan')],
         [$user ? '/history' : '/login', 'Pesanan', 'ticket-perforated', 'ticket-perforated-fill', Request::is('history', 'hotel-bookings*')],
         [$user ? '/myaccount' : '/login', $user ? 'Akun' : 'Masuk', 'person', 'person-fill', Request::is('myaccount*', 'login', 'register')],
     ];
 @endphp
 <body>
+    {{-- Splash: once per visit, removed by app.js. Skipped for reduced motion. --}}
+    <div class="splash" id="splash" aria-hidden="true" hidden>
+        <svg viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="#c2410c"/>
+            <path fill="#fff" d="M8.5 25.5v-10a7.5 7.5 0 0 1 15 0v10z"/>
+            <path fill="#161513" d="M13 25.5V14.8l7.2 2.2v8.5z"/>
+        </svg>
+        <strong>booking<span>aja</span></strong>
+        <small>{{ config('hotel.tagline') }}</small>
+    </div>
+    <script>
+        try {
+            if (!sessionStorage.getItem('ba.splash') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.getElementById('splash').hidden = false;
+                sessionStorage.setItem('ba.splash', '1');
+            }
+        } catch (e) {}
+    </script>
     <a class="skip-link" href="#konten">Lompat ke konten</a>
 
     <header class="top">
@@ -34,6 +57,7 @@
             <nav class="top__nav" aria-label="Menu utama">
                 <a href="/hotels" @if (Request::is('hotels*')) aria-current="page" @endif>Cari hotel</a>
                 <a href="/penginapan" @if (Request::is('penginapan*')) aria-current="page" @endif>Direktori</a>
+                <a href="/disimpan" @if (Request::is('disimpan')) aria-current="page" @endif>Disimpan</a>
                 <a href="/about" @if (Request::is('about')) aria-current="page" @endif>Tentang</a>
                 @if ($user)
                     <a href="/history" @if (Request::is('history')) aria-current="page" @endif>Pesanan</a>
@@ -79,6 +103,7 @@
                 <a href="/about">Tentang proyek ini</a>
                 <a href="/studi-kasus">Studi kasus</a>
                 <a href="/penginapan">Direktori penginapan</a>
+                <a href="/?intro=1">Lihat pengenalan</a>
                 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Data © OpenStreetMap</a>
             </nav>
         </div>
@@ -92,6 +117,8 @@
         </svg>
         <span>Mencari kamar terbaik…</span>
     </div>
+
+    <div class="toast-note" id="toast" role="status" aria-live="polite" hidden></div>
 
     <nav class="tabbar" aria-label="Navigasi cepat">
         @foreach ($tabs as [$url, $label, $icon, $filled, $active])

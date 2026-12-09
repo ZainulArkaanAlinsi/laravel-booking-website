@@ -22,6 +22,8 @@ php artisan migrate --force
 [ -f database/data/lodgings.csv.gz ] && php artisan lodgings:import --if-empty
 [ -e public/storage ] || php artisan storage:link
 php artisan config:cache
+php artisan route:cache
+php artisan event:cache
 php artisan view:cache
 chown -R www-data:www-data storage bootstrap/cache database
 

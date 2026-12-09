@@ -55,6 +55,15 @@
         </nav>
     @endif
 
+    {{-- Filled by app.js from this browser's history; stays hidden for a first visit. --}}
+    <section class="wrap block" id="recent" aria-labelledby="recent-title" hidden>
+        <div class="tools">
+            <h2 class="subtitle mb-0" id="recent-title">Terakhir kamu lihat</h2>
+            <button type="button" class="see-all btn btn-link p-0" data-clear-recent>Hapus</button>
+        </div>
+        <div class="rail mini-rail" id="recent-list"></div>
+    </section>
+
     @if ($lodgingTotal)
     <section class="wrap stats-band" aria-label="Angka Booking Aja">
         <div><strong>{{ number_format($lodgingTotal, 0, ',', '.') }}</strong><span>penginapan tercatat</span></div>
@@ -174,4 +183,5 @@
             </div>
         </div>
     </section>
+    @include('hotels.intro')
 @endsection

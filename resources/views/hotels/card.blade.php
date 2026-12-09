@@ -1,4 +1,6 @@
-<a class="hotel reveal" href="/hotels/{{ $hotel['id'] }}?{{ http_build_query($stayQuery) }}">
+@php($link = '/hotels/' . $hotel['id'] . '?' . http_build_query($stayQuery))
+<div class="hotel-item reveal">
+<a class="hotel" href="{{ $link }}">
     <span class="hotel__photo">
         @if (! empty($hotel['main_photo']))
             <img src="{{ $hotel['main_photo'] }}" alt="" loading="lazy">
@@ -26,3 +28,8 @@
         </span>
     </span>
 </a>
+<button type="button" class="fav" aria-pressed="false" aria-label="Simpan {{ $hotel['name'] }}"
+    data-fav="{{ json_encode(['id' => $hotel['id'], 'name' => $hotel['name'], 'photo' => $hotel['main_photo'] ?? null, 'place' => $hotel['address'] ?? null, 'rating' => $hotel['rating'] ?? null, 'url' => $link]) }}">
+    <i class="bi bi-heart" aria-hidden="true"></i>
+</button>
+</div>

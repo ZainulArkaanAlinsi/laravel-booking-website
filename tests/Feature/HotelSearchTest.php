@@ -179,6 +179,24 @@ class HotelSearchTest extends TestCase
             ->assertDontSee('<script>alert', false);
     }
 
+    public function test_hotels_can_be_saved_shared_and_remembered(): void
+    {
+        $this->fakeProvider([['rates' => [$this->rate(500000)]]]);
+
+        // Cards and the detail page carry what the browser stores; nothing personal is sent back.
+        $this->get('/hotels?' . $this->query())->assertOk()
+            ->assertSee('class="fav"', false)
+            ->assertSee('Simpan Hotel Contoh');
+
+        $this->get('/hotels/lp1?' . $this->query())->assertOk()
+            ->assertSee('data-seen=', false)
+            ->assertSee('data-share="Hotel Contoh"', false)
+            ->assertSee('&quot;url&quot;:&quot;\\/hotels\\/lp1?', false);
+
+        $this->get('/disimpan')->assertOk()->assertSee('Belum ada yang disimpan');
+        $this->get('/')->assertOk()->assertSee('id="intro"', false)->assertSee('Terakhir kamu lihat');
+    }
+
     public function test_invalid_dates_never_reach_the_provider(): void
     {
         Http::fake();

@@ -8,7 +8,9 @@ RUN npm run build
 
 FROM php:8.4-apache
 RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/* \
-    && a2enmod rewrite \
+    && a2enmod rewrite headers \
+    && docker-php-ext-enable opcache \
+    && printf 'opcache.enable=1\nopcache.memory_consumption=128\nopcache.max_accelerated_files=20000\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/zz-opcache.ini" \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf 'ServerName localhost\n<Directory /var/www/html/public>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/app.conf \

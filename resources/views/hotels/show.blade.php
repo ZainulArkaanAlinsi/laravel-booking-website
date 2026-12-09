@@ -39,6 +39,20 @@
             @endif
         </p>
         <h1 class="title mb-2">{{ $hotel['name'] ?? 'Hotel' }}</h1>
+        @php($saved = ['id' => $id, 'name' => $hotel['name'] ?? 'Hotel', 'photo' => $hotel['hotelImages'][0]['url'] ?? ($hotel['main_photo'] ?? null), 'place' => $hotel['city'] ?? ($hotel['address'] ?? null), 'rating' => $hotel['rating'] ?? null, 'url' => '/' . request()->path() . (request()->getQueryString() ? '?' . request()->getQueryString() : '')])
+        <div class="head__actions" data-seen="{{ json_encode($saved) }}">
+            <button type="button" class="pill-btn fav fav--inline" aria-pressed="false" data-fav="{{ json_encode($saved) }}">
+                <i class="bi bi-heart" aria-hidden="true"></i> <span>Simpan</span>
+            </button>
+            <button type="button" class="pill-btn" data-share="{{ $hotel['name'] ?? 'Hotel' }}">
+                <i class="bi bi-box-arrow-up" aria-hidden="true"></i> Bagikan
+            </button>
+            @if ($lat && $lng)
+                <a class="pill-btn" href="https://www.openstreetmap.org/directions?to={{ $lat }}%2C{{ $lng }}" target="_blank" rel="noopener">
+                    <i class="bi bi-sign-turn-right" aria-hidden="true"></i> Rute
+                </a>
+            @endif
+        </div>
         <p class="muted mb-0">{{ collect([$hotel['address'] ?? null, $hotel['city'] ?? null, $hotel['zip'] ?? null])->filter()->implode(', ') }}</p>
     </div>
 
