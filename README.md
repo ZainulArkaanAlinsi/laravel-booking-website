@@ -220,7 +220,7 @@ php vendor/bin/phpunit
 - No real payment, and rates come from the provider's sandbox, which can change between requests.
 - The directory has no prices or photos, and OpenStreetMap coverage is thinner in small towns.
 - On the free plan the server sleeps when idle, and demo accounts and bookings are lost on restart.
-- Checked in desktop browsers at phone, tablet and desktop widths, not yet on a real phone.
+- Checked in desktop browsers at phone, tablet and desktop widths, and on a real phone. No automated cross-device test suite yet.
 
 ## Data and licences
 
