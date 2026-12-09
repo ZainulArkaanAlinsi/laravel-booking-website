@@ -17,10 +17,11 @@
 @php
     $user = Auth::user();
     $tabs = [
-        ['/', 'Cari', 'search', Request::is('/', 'hotels*', 'hotel-checkout')],
-        ['/penginapan', 'Direktori', 'map', Request::is('penginapan*')],
-        [$user ? '/history' : '/login', 'Pesanan', 'ticket-perforated', Request::is('history', 'hotel-bookings*')],
-        [$user ? '/myaccount' : '/login', $user ? 'Akun' : 'Masuk', 'person', Request::is('myaccount*', 'login', 'register')],
+        // [url, label, icon, filled icon when active, active]
+        ['/', 'Cari', 'search', 'search', Request::is('/', 'hotels*', 'hotel-checkout')],
+        ['/penginapan', 'Direktori', 'map', 'map-fill', Request::is('penginapan*')],
+        [$user ? '/history' : '/login', 'Pesanan', 'ticket-perforated', 'ticket-perforated-fill', Request::is('history', 'hotel-bookings*')],
+        [$user ? '/myaccount' : '/login', $user ? 'Akun' : 'Masuk', 'person', 'person-fill', Request::is('myaccount*', 'login', 'register')],
     ];
 @endphp
 <body>
@@ -92,9 +93,9 @@
     </div>
 
     <nav class="tabbar" aria-label="Navigasi cepat">
-        @foreach ($tabs as [$url, $label, $icon, $active])
+        @foreach ($tabs as [$url, $label, $icon, $filled, $active])
             <a href="{{ $url }}" @if ($active) aria-current="page" @endif>
-                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i>
+                <i class="bi bi-{{ $active ? $filled : $icon }}" aria-hidden="true"></i>
                 <span>{{ $label }}</span>
             </a>
         @endforeach

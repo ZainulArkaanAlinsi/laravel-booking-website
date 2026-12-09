@@ -42,10 +42,10 @@
     @if ($configured)
         <nav class="wrap shortcuts" aria-label="Pencarian cepat">
             @foreach ([
-                ['Hemat', 'tags-fill', '#16a34a', $soon(['city' => 'Bandung', 'max_price' => 300000])],
-                ['Bintang 4+', 'gem', '#7c3aed', $soon(['city' => 'Jakarta', 'stars' => 4])],
-                ['Rating tinggi', 'star-fill', '#d97706', $soon(['city' => 'Yogyakarta', 'sort' => 'rating'])],
-                ['Pantai', 'water', '#0284c7', $soon(['city' => 'Bali'])],
+                ['Hemat', 'tags-fill', '#2f8f6b', $soon(['city' => 'Bandung', 'max_price' => 300000])],
+                ['Bintang 4+', 'gem', '#6b3f1d', $soon(['city' => 'Jakarta', 'stars' => 4])],
+                ['Rating tinggi', 'star-fill', '#d99a1e', $soon(['city' => 'Yogyakarta', 'sort' => 'rating'])],
+                ['Pantai', 'water', '#1497a8', $soon(['city' => 'Bali'])],
             ] as [$label, $icon, $colour, $url])
                 <a href="{{ $url }}">
                     <span style="--c: {{ $colour }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i></span>
