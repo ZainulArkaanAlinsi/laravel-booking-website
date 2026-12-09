@@ -41,4 +41,19 @@
             <p class="muted">Pilih kota mana saja di Indonesia dan tanggal untuk melihat hotel serta harga yang tersedia.</p>
         @endif
     </div>
+
+    @if ($nearby->isNotEmpty())
+        <section class="wrap block" aria-labelledby="nearby-title">
+            <div class="tools">
+                <h2 class="subtitle mb-0" id="nearby-title">Penginapan lain di {{ ucwords($search['city']) }}</h2>
+                <a class="fw-bold" href="/penginapan?place={{ urlencode($search['city']) }}">Lihat semua {{ number_format($nearbyTotal, 0, ',', '.') }}</a>
+            </div>
+            <p class="muted small">Dari direktori OpenStreetMap. Tanpa harga, belum bisa dipesan di sini.</p>
+            <div class="lodges">
+                @foreach ($nearby as $lodging)
+                    @include('lodgings.card')
+                @endforeach
+            </div>
+        </section>
+    @endif
 @endsection

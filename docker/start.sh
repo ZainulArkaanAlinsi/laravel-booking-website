@@ -19,6 +19,7 @@ sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:$PORT>/" /etc/apache2/sites-av
 
 touch "$DB_DATABASE"
 php artisan migrate --force
+[ -f database/data/lodgings.csv.gz ] && php artisan lodgings:import --if-empty
 [ -e public/storage ] || php artisan storage:link
 php artisan config:cache
 php artisan view:cache

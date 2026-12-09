@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Lodging;
 use App\Services\LiteApi;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -35,6 +36,7 @@ class HotelSearchController extends Controller
         return view('hotels.home', compact('cities') + [
             'configured' => $api->configured(),
             'popular' => self::POPULAR,
+            'lodgingTotal' => Cache::remember('lodgings.total', now()->addHour(), fn () => Lodging::count()),
             'stay' => ['from' => today()->addDays(14)->toDateString(), 'to' => today()->addDays(15)->toDateString(), 'adults' => 2],
         ]);
     }
@@ -99,8 +101,13 @@ class HotelSearchController extends Controller
             ['path' => $request->url(), 'query' => $request->except('page')],
         );
 
+        // Lodgings from the directory that the provider may not list.
+        $directory = $search ? Lodging::where('place_key', Lodging::placeKey($search['city'])) : null;
+
         return view('hotels.index', compact('search', 'cities', 'hotels', 'failed', 'filters', 'available') + [
             'configured' => $api->configured(),
+            'nearby' => $directory ? (clone $directory)->orderByRaw('stars is null, stars desc')->orderBy('name')->limit(6)->get() : collect(),
+            'nearbyTotal' => $directory ? $directory->count() : 0,
         ]);
     }
 

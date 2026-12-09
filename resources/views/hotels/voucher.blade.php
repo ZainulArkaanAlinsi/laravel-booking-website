@@ -13,7 +13,7 @@
         <p class="note" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Voucher simulasi untuk proyek portofolio. Bukan bukti pembayaran dan tidak berlaku di hotel.</p>
 
         <article class="voucher">
-            <div class="voucher__top">
+            <div class="voucher__top motif">
                 @include('art.scene', ['motif' => 'sea'])
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                     @include('brand.logo')

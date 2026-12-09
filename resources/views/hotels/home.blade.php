@@ -12,7 +12,7 @@
 @endphp
 
 @section('content')
-    <section class="hero">
+    <section class="hero motif">
         <svg class="hero__art" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
             <circle class="scene__sun" cx="1122" cy="100" r="42" fill="#ffcf70"/>
             <path fill="#fff" opacity=".12" d="M0 330 190 170l120 110 150-170 190 200 150-120 190 140 210-120v210H0z"/>
@@ -24,8 +24,9 @@
             </g>
         </svg>
         <div class="wrap hero__body">
-            <p class="hero__tag"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Hotel di seluruh Indonesia</p>
+            <p class="hero__tag"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Dari Sabang sampai Merauke</p>
             <h1 class="hero__title">Mau menginap<br>di mana?</h1>
+            <p class="hero__line">{{ config('hotel.tagline') }}</p>
         </div>
     </section>
 
@@ -63,6 +64,9 @@
                 <li class="reveal">
                     <a href="{{ $soon(['city' => $city]) }}" style="--c: {{ $colour }}">
                         <span class="bento__name"><strong>{{ $city }}</strong><small>{{ $region }}</small></span>
+                        @isset(config('hotel.nicknames')[$city])
+                            <span class="bento__nick">{{ config('hotel.nicknames')[$city] }}</span>
+                        @endisset
                         @include('art.scene', ['motif' => $motif])
                     </a>
                 </li>
@@ -88,8 +92,20 @@
         </section>
     @endif
 
+    @if ($lodgingTotal)
+        <section class="wrap block" aria-labelledby="dir-title">
+            <a class="dir-cta motif reveal" href="/penginapan">
+                <span>
+                    <strong id="dir-title">{{ number_format($lodgingTotal, 0, ',', '.') }} penginapan se-Indonesia</strong>
+                    <small>Hotel, resor, vila, homestay, sampai hostel. Cari per kota atau kabupaten.</small>
+                </span>
+                <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
+            </a>
+        </section>
+    @endif
+
     <section class="wrap block" aria-labelledby="how-title">
-        <div class="truth reveal">
+        <div class="truth motif reveal">
             <h2 class="subtitle" id="how-title">Yang asli, yang simulasi</h2>
             <div class="truth__grid">
                 <div><i class="bi bi-building-check" aria-hidden="true"></i><strong>Hotel dan harga</strong><p>Nama, alamat, foto, fasilitas, dan tarif dari penyedia data hotel, saat ini lingkungan uji.</p></div>

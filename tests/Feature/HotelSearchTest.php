@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class HotelSearchTest extends TestCase
 {
+    // The results page also reads the lodging directory.
+    use RefreshDatabase;
+
     public function createApplication()
     {
         $app = parent::createApplication();

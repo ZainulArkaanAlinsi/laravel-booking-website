@@ -18,6 +18,7 @@
     $user = Auth::user();
     $tabs = [
         ['/', 'Cari', 'search', Request::is('/', 'hotels*', 'hotel-checkout')],
+        ['/penginapan', 'Direktori', 'map', Request::is('penginapan*')],
         [$user ? '/history' : '/login', 'Pesanan', 'ticket-perforated', Request::is('history', 'hotel-bookings*')],
         [$user ? '/myaccount' : '/login', $user ? 'Akun' : 'Masuk', 'person', Request::is('myaccount*', 'login', 'register')],
     ];
@@ -30,6 +31,7 @@
             @include('brand.logo')
             <nav class="top__nav" aria-label="Menu utama">
                 <a href="/hotels" @if (Request::is('hotels*')) aria-current="page" @endif>Cari hotel</a>
+                <a href="/penginapan" @if (Request::is('penginapan*')) aria-current="page" @endif>Direktori</a>
                 <a href="/about" @if (Request::is('about')) aria-current="page" @endif>Tentang</a>
                 @if ($user)
                     <a href="/history" @if (Request::is('history')) aria-current="page" @endif>Pesanan</a>
@@ -64,9 +66,19 @@
     </main>
 
     <footer class="foot">
+        <div class="tenun" aria-hidden="true"></div>
         <div class="wrap foot__row">
-            <p class="mb-0">{{ config('hotel.name') }} adalah proyek portofolio. Data hotel dari penyedia, pembayaran hanya simulasi.</p>
-            <a href="/about">Tentang proyek ini</a>
+            <div>
+                @include('brand.logo')
+                <p class="foot__tag">{{ config('hotel.tagline') }}</p>
+                <p class="mb-0">Proyek portofolio buatan Indonesia. Data hotel dari penyedia, pembayaran hanya simulasi.</p>
+            </div>
+            <nav class="foot__links" aria-label="Tautan bawah">
+                <a href="/about">Tentang proyek ini</a>
+                <a href="/studi-kasus">Studi kasus</a>
+                <a href="/penginapan">Direktori penginapan</a>
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Data © OpenStreetMap</a>
+            </nav>
         </div>
     </footer>
 
