@@ -2,7 +2,7 @@
 
 `lodgings.csv.gz` holds lodgings in Indonesia taken from OpenStreetMap
 (`tourism=hotel|motel|guest_house|hostel|apartment|chalet` and `leisure=resort`).
-Each lodging is assigned to the nearest city or town within 25 km.
+Each lodging is assigned a place, first match wins: the nearest city or town within 25 km, the `addr:city` tag, the nearest village, suburb or island within 25 km, then the nearest city or town at any distance. No lodging is dropped.
 
 Make it with `scripts/osm_lodgings.py` from a Geofabrik extract, then load it with
 `php artisan lodgings:import`. The Docker image loads it on start when the table is empty.
