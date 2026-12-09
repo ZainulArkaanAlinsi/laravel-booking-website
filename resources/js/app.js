@@ -62,7 +62,7 @@ const revealer = 'IntersectionObserver' in window && !window.matchMedia('(prefer
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         revealer.unobserve(entry.target);
-    }), { rootMargin: '0px 0px -5% 0px' })
+    }), { rootMargin: '0px 0px 15% 0px' })
     : null;
 const reveal = (root) => {
     if (!revealer) return;
@@ -76,19 +76,29 @@ const picks = document.querySelector('#picks');
 if (picks) {
     const tabs = document.querySelectorAll('[data-picks]');
     const placeholder = picks.innerHTML;
+    // One request per city: repeated taps reuse the answer instead of asking the server again.
+    const answers = new Map();
     let latest;
 
+    const fetchPicks = (url) => {
+        if (!answers.has(url)) {
+            const answer = fetch(url)
+                .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
+                .catch(() => {
+                    answers.delete(url);
+                    return '<p class="muted">Pilihan hotel belum bisa dimuat.</p>';
+                });
+            answers.set(url, answer);
+        }
+        return answers.get(url);
+    };
+
     const load = async (tab) => {
+        if (latest === tab) return;
         latest = tab;
         tabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
         picks.innerHTML = placeholder;
-        let html = '<p class="muted">Pilihan hotel belum bisa dimuat.</p>';
-        try {
-            const response = await fetch(tab.dataset.picks);
-            if (response.ok) html = await response.text();
-        } catch {
-            // keep the fallback message
-        }
+        const html = await fetchPicks(tab.dataset.picks);
         if (latest !== tab) return;
         // Same-origin HTML rendered and escaped by Blade.
         picks.innerHTML = html;

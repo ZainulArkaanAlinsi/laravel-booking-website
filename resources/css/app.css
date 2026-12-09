@@ -420,11 +420,8 @@ legend.subtitle { font-weight: 800; }
 
 .pagination { --bs-pagination-active-bg: var(--accent); --bs-pagination-active-border-color: var(--accent); --bs-pagination-color: var(--ink); }
 
-@view-transition { navigation: auto; }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
-    @view-transition { navigation: none; }
 }
 
 @media print {
@@ -525,4 +522,19 @@ legend.subtitle { font-weight: 800; }
 
 @media (min-width: 1100px) {
     .rail { grid-auto-columns: calc((100% - 3 * 0.85rem) / 4); }
+}
+
+/*
+ | Touch screens: fast repeated taps must not zoom the page, select text,
+ | flash grey, or leave cards stuck in their hover state.
+ */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, label, summary, select, input[type="submit"], [role="button"] { touch-action: manipulation; }
+button, .btn, .tabbar, .segmented, .stepper, .chips a, .shortcuts, .bento a, .hotel, .lodge__links, .offer__tags { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: none) {
+    .dir-cta:hover, .bento a:hover, .bento a:hover .scene, .shortcuts a:hover, .shortcuts a:hover span,
+    .hotel:hover, .hotel:hover img, .hotel:hover .hotel__go, .photos button:hover img, .lodge:hover { transform: none; }
+    .hotel:hover { box-shadow: 0 14px 30px -22px rgba(22, 21, 19, 0.45); }
+    .hotel:active, .bento a:active, .dir-cta:active { transform: scale(0.98); }
+    .shortcuts a:active span { transform: scale(0.9); }
 }
