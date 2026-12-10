@@ -492,3 +492,16 @@ if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules
     document.addEventListener('touchstart', warm, { passive: true });
     document.addEventListener('mouseover', warm, { passive: true });
 }
+
+// iOS large title: once the page heading scrolls under the bar, the bar shows it small.
+(() => {
+    const top = document.querySelector('.top');
+    const slot = top?.querySelector('.top__title');
+    const heading = document.querySelector('main h1:not(.hero__title)');
+    if (!slot || !heading || !('IntersectionObserver' in window)) return;
+
+    slot.textContent = heading.textContent.replace(/\s+/g, ' ').trim();
+    new IntersectionObserver(([entry]) => {
+        top.classList.toggle('is-titled', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }, { rootMargin: '-64px 0px 0px 0px' }).observe(heading);
+})();

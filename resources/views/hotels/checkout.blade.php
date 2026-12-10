@@ -9,7 +9,7 @@
         @include('hotels.demo-note')
     </div>
 
-    <div class="wrap block two">
+    <div class="wrap block two checkout">
         <form action="/hotel-book" method="POST" data-loading="Memproses…">
             @csrf
             <h2 class="subtitle"><i class="bi bi-person-vcard head-icon" aria-hidden="true"></i>Data tamu</h2>
@@ -45,7 +45,9 @@
                 <input type="checkbox" role="switch" name="agree" id="agree" value="1" required>
                 <label for="agree">Saya setuju data ini dikirim ke penyedia hotel.</label>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Bayar &amp; pesan (simulasi)</button>
+            <div class="pay-bar">
+                <button type="submit" class="btn btn-primary btn-pay w-100"><i class="bi bi-lock-fill" aria-hidden="true"></i> Bayar &amp; pesan (simulasi)</button>
+            </div>
         </form>
 
         <aside class="summary">
@@ -59,10 +61,14 @@
                 {{ \Carbon\Carbon::parse($checkout['check_out'])->locale('id')->isoFormat('D MMM Y') }},
                 {{ $checkout['adults'] }} dewasa
             </p>
-            <p class="summary__total"><small>Total (simulasi)</small>Rp {{ number_format($checkout['price'], 0, ',', '.') }}</p>
-            @if ($extras > 0)
-                <p class="small">+ Rp {{ number_format($extras, 0, ',', '.') }} dibayar terpisah</p>
-            @endif
+            @php($nights = max(1, (int) round(abs(\Carbon\Carbon::parse($checkout['check_in'])->diffInDays(\Carbon\Carbon::parse($checkout['check_out']))))))
+            <dl class="bill">
+                <div><dt>Kamar, {{ $nights }} malam</dt><dd>Rp {{ number_format($checkout['price'], 0, ',', '.') }}</dd></div>
+                @if ($extras > 0)
+                    <div><dt>Dibayar terpisah di hotel</dt><dd>+ Rp {{ number_format($extras, 0, ',', '.') }}</dd></div>
+                @endif
+                <div class="bill__total"><dt>Total (simulasi)</dt><dd>Rp {{ number_format($checkout['price'], 0, ',', '.') }}</dd></div>
+            </dl>
             <p class="small mb-0">{{ $checkout['refundable'] ? 'Bisa dibatalkan sesuai ketentuan hotel.' : 'Tidak bisa direfund.' }}</p>
             @if ($priceChanged || $termsChanged)
                 <div class="alert alert-warning mt-3 mb-0" role="alert">

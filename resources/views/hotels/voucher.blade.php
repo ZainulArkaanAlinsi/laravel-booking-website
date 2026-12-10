@@ -48,6 +48,9 @@
             </div>
         </article>
 
+        <h2 class="subtitle mt-4">Status</h2>
+        @include('hotels.timeline')
+
         <div class="d-flex gap-2 mt-3 no-print">
             <a class="btn btn-line" href="{{ Auth::id() === $booking->user_id ? '/history' : '/dashboard' }}">Kembali</a>
             <button type="button" class="btn btn-primary" data-print>Cetak</button>

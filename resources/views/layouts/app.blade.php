@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f5f4f1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
     <title>@yield('title', 'Cari hotel di Indonesia') · {{ config('hotel.name') }}</title>
     <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/brand/icon-180.png">
@@ -54,6 +56,8 @@
     <header class="top">
         <div class="wrap top__row">
             @include('brand.logo')
+            {{-- Filled by app.js with the page title once the large title scrolls away. --}}
+            <span class="top__title" aria-hidden="true"></span>
             <nav class="top__nav" aria-label="Menu utama">
                 <a href="/hotels" @if (Request::is('hotels*')) aria-current="page" @endif>Cari hotel</a>
                 <a href="/penginapan" @if (Request::is('penginapan*')) aria-current="page" @endif>Direktori</a>

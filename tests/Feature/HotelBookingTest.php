@@ -74,7 +74,8 @@ class HotelBookingTest extends TestCase
     private function checkout(): void
     {
         $this->actingAs($this->guest)->post('/hotel-checkout', ['offer' => $this->offerKey()])
-            ->assertOk()->assertSee('Rp 510.000')->assertSee('Harga berubah');
+            ->assertOk()->assertSee('Rp 510.000')->assertSee('Harga berubah')
+            ->assertSeeInOrder(['Bayar &amp; pesan (simulasi)', 'Kamar, 2 malam', 'Total (simulasi)'], false);
     }
 
     public function test_guest_books_with_the_price_the_provider_locked_and_can_cancel(): void
@@ -97,9 +98,11 @@ class HotelBookingTest extends TestCase
 
         $this->get('/history')->assertSee('Hotel Contoh')->assertSee('Terkonfirmasi');
         $this->get("/hotel-bookings/{$booking->id}")->assertOk()
-            ->assertSee('Jalan Uji 1')->assertSee('+62 22 000000')->assertSee('QRIS (simulasi)')->assertSee('Bukan bukti pembayaran');
+            ->assertSee('Jalan Uji 1')->assertSee('+62 22 000000')->assertSee('QRIS (simulasi)')->assertSee('Bukan bukti pembayaran')
+            ->assertSeeInOrder(['Pesanan dibuat', 'Dikonfirmasi hotel', 'Check-in', 'Check-out']);
         $this->post("/hotel-bookings/{$booking->id}/cancel")->assertRedirect('/history');
         $this->assertSame(HotelBooking::CANCELLED, $booking->fresh()->status);
+        $this->get("/hotel-bookings/{$booking->id}")->assertSee('Pesanan ini tidak berlaku lagi.')->assertDontSee('Dikonfirmasi hotel');
     }
 
     public function test_checkout_never_goes_below_the_price_shown_on_the_hotel_page(): void
