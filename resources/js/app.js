@@ -123,7 +123,43 @@ const loading = document.querySelector('#loading');
 document.querySelectorAll('form.search').forEach((form) => {
     form.addEventListener('submit', () => { loading.hidden = false; });
 });
-window.addEventListener('pageshow', () => { if (loading) loading.hidden = true; });
+
+// Every tap on an internal link answers at once: a bar runs along the top, and
+// pages that wait on the hotel provider also get the logo after a short moment.
+const bar = document.createElement('div');
+bar.className = 'nav-progress';
+bar.hidden = true;
+document.body.append(bar);
+let slowTimer;
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    if (link.hasAttribute('download')) return;
+
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname === '/logout') return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+
+    bar.hidden = false;
+    bar.classList.remove('is-running');
+    void bar.offsetWidth;
+    bar.classList.add('is-running');
+
+    clearTimeout(slowTimer);
+    if (loading && /^\/hotels(\/|$)/.test(url.pathname) && url.searchParams.has('from')) {
+        loading.querySelector('span').textContent = url.pathname === '/hotels' ? 'Mencari kamar terbaik…' : 'Membuka hotel…';
+        slowTimer = setTimeout(() => { loading.hidden = false; }, 350);
+    }
+});
+
+window.addEventListener('pageshow', () => {
+    clearTimeout(slowTimer);
+    bar.hidden = true;
+    bar.classList.remove('is-running');
+    if (loading) loading.hidden = true;
+});
 
 // Slow provider calls: say so and block a second click.
 document.querySelectorAll('form[data-loading]').forEach((form) => {

@@ -684,3 +684,10 @@ main { animation: fade-in 0.3s ease; }
 @media (prefers-reduced-motion: reduce) {
     .splash { display: none; }
 }
+
+/* Instant answer to a link tap while the next page loads. */
+.nav-progress { position: fixed; z-index: 2100; top: 0; left: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; box-shadow: 0 0 8px rgba(194, 65, 12, 0.6); }
+.nav-progress[hidden] { display: none; }
+.nav-progress.is-running { animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes nav-progress { 0% { transform: scaleX(0); } 10% { transform: scaleX(0.35); } 100% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { .nav-progress.is-running { animation: none; transform: scaleX(0.6); } }

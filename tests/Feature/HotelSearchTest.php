@@ -93,6 +93,19 @@ class HotelSearchTest extends TestCase
             && $request['occupancies'] === [['adults' => 2]]);
     }
 
+    public function test_hotel_details_are_reused_but_prices_are_asked_each_time(): void
+    {
+        $this->fakeProvider([['rates' => [$this->rate(500000)]]]);
+
+        $this->get('/hotels/lp1?' . $this->query())->assertOk()->assertSee('Hotel Contoh');
+        $this->get('/hotels/lp1?' . $this->query())->assertOk()->assertSee('Hotel Contoh');
+
+        $details = collect(Http::recorded())->filter(fn ($pair) => str_contains($pair[0]->url(), '/data/hotel?'));
+        $rates = collect(Http::recorded())->filter(fn ($pair) => str_ends_with($pair[0]->url(), '/hotels/rates'));
+        $this->assertCount(1, $details);
+        $this->assertCount(2, $rates);
+    }
+
     public function test_long_results_are_paged_from_one_provider_call(): void
     {
         $data = $hotels = [];

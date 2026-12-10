@@ -113,7 +113,20 @@ class LiteApi
 
     public function hotel(string $id): array
     {
-        return $this->get('/data/hotel', ['hotelId' => $id]);
+        // Name, photos and facilities rarely change; prices come from hotelOffers.
+        // Empty answers are not cached, so a missing hotel is asked again later.
+        $key = 'liteapi.hotel.' . md5($id);
+        $hotel = Cache::get($key);
+
+        if (! is_array($hotel)) {
+            $hotel = $this->get('/data/hotel', ['hotelId' => $id]);
+
+            if (! empty($hotel['name'])) {
+                Cache::put($key, $hotel, now()->addDay());
+            }
+        }
+
+        return $hotel;
     }
 
     public function hotelOffers(string $id, string $checkin, string $checkout, int $adults): array
