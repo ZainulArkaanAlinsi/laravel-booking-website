@@ -10,6 +10,13 @@
 
 No demo accounts are created. Register on the site to try booking.
 
+### Speed on the free plan
+
+- The image enables OPcache, and `docker/start.sh` caches config, routes and events on start.
+- `public/.htaccess` sends `Cache-Control` headers: one week for static files, one year (`immutable`) for the hashed files in `/build/assets/`.
+- Pages tell Chrome and Edge to prefetch links while the finger is on them (speculation rules), with a plain prefetch as fallback for Safari and Firefox.
+- The first visit after 15 idle minutes still waits for the service to wake up (about 30 to 60 seconds). Only a paid instance avoids that.
+
 ## Ubuntu server (permanent data)
 
 Target: Ubuntu 24.04 (Oracle Cloud Always Free or a small VPS). **These steps have not been run on a real server yet.** Check each one.

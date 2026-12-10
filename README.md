@@ -49,7 +49,11 @@ Accounts and bookings on the demo server are wiped whenever it restarts.
 | **Full booking flow** | Search, compare rooms, prebook, guest details, simulated payment, voucher, cancellation. |
 | **Every kind of lodging** | A directory of 18,781 hotels, resorts, villas, homestays, hostels, apartments and motels from OpenStreetMap. |
 | **Nusantara identity** | Kawung batik motif, songket gold thread, tenun divider, a batik colour palette and city nicknames such as *Paris van Java*. |
-| **Feels like an iPhone app** | Frosted glass tab bar and header, grouped forms, segmented controls, bottom sheets, filled icons for the current tab. |
+| **Feels like an iPhone app** | Large titles that move into the bar, frosted glass tab bar, grouped forms, segmented controls, bottom sheets, 44 px touch targets, splash screen and a short onboarding. |
+| **Dark mode** | Follows the phone setting. Warm near-black surfaces; the accent stays readable. |
+| **Clear checkout** | The bill comes first on phones (room, fees paid at the hotel, total) with the pay button always in reach. The voucher shows where the booking stands. |
+| **Save and come back** | Heart any hotel to keep it in **Disimpan**; recently opened hotels appear on the home page. |
+| **Quick to move around** | Links are fetched while the finger is still on them, every tap answers at once, and static files are cached for a year. |
 | **Every screen size** | Checked from 320 px phones to 1920 px monitors; wide screens get a wider layout instead of a narrow column. |
 
 ## Screenshots
@@ -57,8 +61,10 @@ Accounts and bookings on the demo server are wiped whenever it restarts.
 | Home | Search results | Hotel page |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/home.jpg" width="250" alt="Home on a phone"> | <img src="docs/screenshots/results.jpg" width="250" alt="Search results"> | <img src="docs/screenshots/detail.jpg" width="250" alt="Hotel page"> |
-| **Checkout** | **Voucher** | **My bookings** |
-| <img src="docs/screenshots/checkout.jpg" width="250" alt="Checkout with simulated payment"> | <img src="docs/screenshots/voucher.jpg" width="250" alt="Booking voucher"> | <img src="docs/screenshots/bookings.jpg" width="250" alt="Booking history"> |
+| **Checkout** | **Voucher** | **Booking status** |
+| <img src="docs/screenshots/checkout.jpg" width="250" alt="Checkout with an itemised bill"> | <img src="docs/screenshots/voucher.jpg" width="250" alt="Booking voucher"> | <img src="docs/screenshots/timeline.jpg" width="250" alt="Booking status timeline in dark mode"> |
+| **Dark mode** | **Directory map** | **My bookings** |
+| <img src="docs/screenshots/dark.jpg" width="250" alt="Home in dark mode"> | <img src="docs/screenshots/directory.jpg" width="250" alt="Lodging directory with a map, dark mode"> | <img src="docs/screenshots/bookings.jpg" width="250" alt="Booking history"> |
 
 <details>
 <summary><b>Desktop: results, destinations and admin dashboard</b></summary>
@@ -70,7 +76,7 @@ Accounts and bookings on the demo server are wiped whenever it restarts.
 
 </details>
 
-Screenshots show the sandbox environment. Hotel names and photos come from the data provider; guest details are made up.
+Screenshots show the sandbox environment. Hotel names and photos come from the data provider; guest and booking details are made up.
 
 ## Features
 
@@ -80,15 +86,20 @@ Screenshots show the sandbox environment. Hotel names and photos come from the d
 - Sort by price or rating; filter by name, maximum price and stars.
 - Hotel page with a photo viewer, rooms, check-in times, facilities, contact details and a map.
 - Book, choose a simulated payment method, print a voucher, cancel.
+- Save hotels with a heart and find them under **Disimpan**; the home page lists the hotels you opened last.
+- Share a hotel from the phone's share sheet (or copy the link) and open directions to it.
+- Checkout with an itemised bill, and a voucher with a status timeline.
 - Account page with profile photo and booking history.
-- Lodging directory by place, type and name, with a map link, phone and website when known.
+- Home page with island groups, lodging kinds and the busiest places.
+- Lodging directory by place, type and name, on a map, with a map link, phone and website when known.
+- Light and dark mode, a splash screen once per visit and a four-step introduction on the first visit (open it again from **Lihat pengenalan** in the footer).
 
 **Admin**
 
 - All bookings with status, totals and confirmation rate.
 - Guest account management. Admins cannot delete other admins.
 
-The eight use cases and the tests that cover each one are listed in [`docs/use-cases.md`](docs/use-cases.md). The reasoning behind the product is on the [case study page](https://booking-aja-evo6.onrender.com/studi-kasus).
+The nine use cases and the tests that cover each one are listed in [`docs/use-cases.md`](docs/use-cases.md). The reasoning behind the product is on the [case study page](https://booking-aja-evo6.onrender.com/studi-kasus).
 
 ## What is real and what is simulated
 
@@ -130,6 +141,8 @@ Engineering decisions worth a look:
 - **Repeat submits are guarded.** The book route is locked per session and every booking has its own client reference.
 - **Unclear results are not guessed.** If the provider fails during booking, the booking is marked unknown and can be checked again.
 - **A slow provider does not block the home page.** The hotel rail loads after the page.
+- **Every tap answers at once.** A progress bar starts on any link, and pages that wait on the provider show the loading mark. Hotel details are cached for a day; prices are always asked live.
+- **Saved hotels stay on the phone.** They live in the browser's storage, are drawn as plain text, and only same-site links and `https` photos are accepted.
 - **Provider text is escaped** and shown as plain text.
 - **No lodging is dropped from the directory.** Each place gets the nearest city or town, then its address, then the nearest village or island.
 
@@ -138,10 +151,10 @@ Engineering decisions worth a look:
 | Layer | Tools |
 |---|---|
 | Back end | Laravel 12, PHP 8.2+ (8.4 in Docker), SQLite or MySQL |
-| Front end | Blade, Bootstrap 5.3, Vite, plain JavaScript, hand-drawn SVG illustrations |
+| Front end | Blade, Bootstrap 5.3, Vite, plain JavaScript, Leaflet for the directory map, hand-drawn SVG illustrations |
 | Data | LiteAPI v3, OpenStreetMap via Geofabrik and pyosmium |
 | Quality | PHPUnit, GitHub Actions on every push |
-| Hosting | Docker (Apache), Render free plan, Singapore region |
+| Hosting | Docker (Apache with OPcache), Render free plan, Singapore region |
 
 ## Getting started
 
@@ -196,7 +209,7 @@ The only secret is `LITEAPI_KEY`, set in the Render dashboard and never in the r
 php vendor/bin/phpunit
 ```
 
-42 tests. Every provider call is faked and tests use an in-memory SQLite database (`pdo_sqlite` and an `APP_KEY` are required). They cover search and filters, pricing, booking, cancellation, ownership checks, access control, account safety, the lodging directory and the deployment settings.
+47 tests. Every provider call is faked and tests use an in-memory SQLite database (`pdo_sqlite` and an `APP_KEY` are required). They cover search and filters, pricing, booking, cancellation, ownership checks, access control, account safety, the lodging directory and the deployment settings.
 
 ## Project layout
 
@@ -220,6 +233,8 @@ php vendor/bin/phpunit
 - No real payment, and rates come from the provider's sandbox, which can change between requests.
 - The directory has no prices or photos, and OpenStreetMap coverage is thinner in small towns.
 - On the free plan the server sleeps when idle, and demo accounts and bookings are lost on restart.
+- Saved and recently viewed hotels are kept in the browser only, so they do not follow an account to another device.
+- The first search for a city waits on the provider for a few seconds; the same search is cached for five minutes.
 - Checked in desktop browsers at phone, tablet and desktop widths, and on a real phone. No automated cross-device test suite yet.
 
 ## Data and licences
